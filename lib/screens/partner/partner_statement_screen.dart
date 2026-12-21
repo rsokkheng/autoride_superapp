@@ -147,6 +147,21 @@ class _PartnerStatementScreenState extends State<PartnerStatementScreen> with Si
               IconButton(onPressed: _isToday ? null : () => _shift(1), icon: const Icon(Icons.chevron_right_rounded)),
             ]),
           ),
+          if (_data?['closing'] is Map)
+            Container(
+              margin: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(color: AppTheme.success.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(12)),
+              child: Row(children: [
+                const Icon(Icons.verified_rounded, color: AppTheme.success, size: 18),
+                const SizedBox(width: 8),
+                Expanded(child: Text(
+                  '${l.pkClosedWithRoteh} · ${(_data!['closing'] as Map)['settle_method'] ?? ''}'
+                  '${((_data!['closing'] as Map)['settle_ref'] ?? '').toString().isEmpty ? '' : ' · ${(_data!['closing'] as Map)['settle_ref']}'}',
+                  style: const TextStyle(color: AppTheme.success, fontWeight: FontWeight.w600, fontSize: 12.5),
+                )),
+              ]),
+            ),
           if (sum != null) _summary(l, n),
           Expanded(
             child: _loading
@@ -328,6 +343,7 @@ class _PartnerStatementScreenState extends State<PartnerStatementScreen> with Si
     final status = r['status']?.toString() ?? 'failed';
     final reason = r['reason']?.toString();
     final label = switch (status) {
+      'at_roteh'  => l.pkStatusAtRoteh,
       'returned'  => l.pkStatusReturned,
       'cancelled' => l.pkStatusCancelled,
       _           => l.pkReturning,
@@ -337,7 +353,7 @@ class _PartnerStatementScreenState extends State<PartnerStatementScreen> with Si
       top: Row(children: [
         Text(r['code']?.toString() ?? '', style: TextStyle(color: context.appTextPrimary, fontWeight: FontWeight.w700)),
         const Spacer(),
-        Flexible(flex: 3, child: PackageStatusChip(status == 'cancelled' ? 'cancelled' : (status == 'returned' ? 'returned' : 'failed'))),
+        Flexible(flex: 3, child: PackageStatusChip(const ['cancelled', 'returned', 'at_roteh'].contains(status) ? status : 'failed')),
       ]),
       middle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('${r['receiver_name'] ?? ''} · ${r['receiver_phone'] ?? ''}',

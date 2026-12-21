@@ -4,3 +4,6 @@ ios/build/
 ios/Pods/
 macos/Pods/
 DerivedData/
+
+# Apple private keys (APNs / App Store Connect) - never commit
+*.p8

@@ -52,20 +52,20 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyDdZwBODjZrztUHv-3aocywA8kpdULu5E8',
-    appId: '1:302191973529:android:e8a85ef3623fe0cac7d408',
+    appId: '1:302191973529:android:bd1e1ad437270acdc7d408',
     messagingSenderId: '302191973529',
     projectId: 'auto-ride-supperapp',
     storageBucket: 'auto-ride-supperapp.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyDm7mk3Nqxp1dYE8E-Nnsv-EIpusTOy7BE',
-    appId: '1:302191973529:ios:f1b5d4f2bcf1314ec7d408',
+    apiKey: 'AIzaSyBU6x9c_Y7r3iq-j1jywvwdJC4M9IV1GpQ',
+    appId: '1:302191973529:ios:1ea9706da5df01b3c7d408',
     messagingSenderId: '302191973529',
     projectId: 'auto-ride-supperapp',
     storageBucket: 'auto-ride-supperapp.firebasestorage.app',
-    iosClientId: '302191973529-02stgdte8n51t2hr3vdic9tnlnq94lk0.apps.googleusercontent.com',
-    iosBundleId: 'com.example.autorideSupperApp',
+    iosClientId: '302191973529-t12mnd8tvqvsujcipeid6ls9irmfcuri.apps.googleusercontent.com',
+    iosBundleId: 'kh.com.finvest.roteh',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(

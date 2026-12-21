@@ -4,6 +4,8 @@ class UserModel {
   final String email;
   final String phone;
   final String role;
+  /// owner | rental | employee | staff (ROTEH staff — Partner packages only, salary)
+  final String? driverType;
   final bool   available;
   final String? statusNote;
   final String  walletBalance;
@@ -20,6 +22,7 @@ class UserModel {
     required this.email,
     required this.phone,
     required this.role,
+    this.driverType,
     required this.available,
     this.statusNote,
     this.walletBalance = '0.00',
@@ -57,6 +60,7 @@ class UserModel {
       email:                 json['email']?.toString() ?? '',
       phone:                 json['phone']?.toString() ?? '',
       role:                  json['role']?.toString()  ?? '',
+      driverType:            json['driver_type']?.toString(),
       available:             available,
       statusNote:            json['status_note']?.toString(),
       walletBalance:         walletBalance,
@@ -73,5 +77,7 @@ class UserModel {
   }
 
   bool get isDriver    => role == 'driver';
+  /// ROTEH staff driver: delivers Partner packages only, paid by salary.
+  bool get isStaff     => isDriver && driverType == 'staff';
   bool get isPassenger => role == 'passenger';
 }

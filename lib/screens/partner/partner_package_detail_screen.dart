@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -62,30 +63,9 @@ class _PartnerPackageDetailScreenState extends State<PartnerPackageDetailScreen>
   }
 
   Future<void> _cancel() async {
-    final l = AppLocalizations.of(context);
-    final reason = TextEditingController();
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        title: Text(l.pkCancelPackage),
-        content: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(l.pkCancelConfirm),
-          const SizedBox(height: 12),
-          TextField(controller: reason, maxLength: 200, decoration: InputDecoration(labelText: l.pkCancelReason)),
-        ]),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l.pkKeep)),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l.pkCancelPackage, style: const TextStyle(color: AppTheme.danger)),
-          ),
-        ],
-      ),
-    );
-    final text = reason.text.trim();
-    reason.dispose();
-    if (ok != true || !mounted) return;
+    // Dialog owns its controller (see _CancelDialog) — returns the reason, or null to keep.
+    final text = await showDialog<String>(context: context, builder: (_) => const _CancelDialog());
+    if (text == null || !mounted) return;
     setState(() => _busy = true);
     try {
       final p = await ApiService.cancelPartnerPackage(widget.packageId, reason: text);
@@ -101,6 +81,20 @@ class _PartnerPackageDetailScreenState extends State<PartnerPackageDetailScreen>
     }
   }
 
+  /// 80 mm thermal invoice (QR + receiver + COD) — opens in the browser to print.
+  Future<void> _printInvoice() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l = AppLocalizations.of(context);
+    try {
+      final url = await ApiService.getPartnerPackageLabelUrl(widget.packageId);
+      await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+    } on ApiException catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(e.message), backgroundColor: AppTheme.danger, behavior: SnackBarBehavior.floating));
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(l.connectionErrorRetry), backgroundColor: AppTheme.danger, behavior: SnackBarBehavior.floating));
+    }
+  }
+
   void _showQr(PartnerPackage p) {
     final l = AppLocalizations.of(context);
     showDialog<void>(
@@ -112,7 +106,9 @@ class _PartnerPackageDetailScreenState extends State<PartnerPackageDetailScreen>
           Container(
             color: Colors.white,
             padding: const EdgeInsets.all(8),
-            child: QrImageView(data: p.qrPayload!, size: 220),
+            // Fixed size: AlertDialog measures intrinsic width, which
+            // QrImageView can't report — without this the dialog never opened.
+            child: SizedBox(width: 220, height: 220, child: QrImageView(data: p.qrPayload!, size: 220)),
           ),
           const SizedBox(height: 10),
           Text(l.pkQrHint, textAlign: TextAlign.center, style: TextStyle(color: ctx.appTextSecondary, fontSize: 12.5)),
@@ -120,6 +116,43 @@ class _PartnerPackageDetailScreenState extends State<PartnerPackageDetailScreen>
         actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l.ok))],
       ),
     );
+  }
+
+  /// QR + code the driver scans at pickup and at delivery (also typeable).
+  Widget _codeCard(PartnerPackage p, AppLocalizations l) {
+    final token = p.qrPayload!.replaceFirst(RegExp(r'^AUTORIDE:DELIVERY:', caseSensitive: false), '');
+    return Column(children: [
+      GestureDetector(
+        onTap: () => _showQr(p),
+        child: Container(
+          color: Colors.white,
+          padding: const EdgeInsets.all(8),
+          child: SizedBox(width: 190, height: 190, child: QrImageView(data: p.qrPayload!, size: 190)),
+        ),
+      ),
+      const SizedBox(height: 8),
+      Text(p.code, style: TextStyle(color: context.appTextPrimary, fontSize: 16, fontWeight: FontWeight.w800)),
+      const SizedBox(height: 6),
+      Container(
+        padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
+        decoration: BoxDecoration(color: context.appCardBg, borderRadius: BorderRadius.circular(10)),
+        child: Row(children: [
+          Expanded(child: SelectableText(token,
+              style: TextStyle(color: context.appTextPrimary, fontFamily: 'monospace', fontSize: 12.5, letterSpacing: 0.5))),
+          IconButton(
+            tooltip: l.pkCopyCode,
+            icon: const Icon(Icons.copy_rounded, size: 20),
+            onPressed: () {
+              Clipboard.setData(ClipboardData(text: token));
+              ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                  content: Text(l.pkCodeCopied), behavior: SnackBarBehavior.floating, duration: const Duration(seconds: 2)));
+            },
+          ),
+        ]),
+      ),
+      const SizedBox(height: 6),
+      Text(l.pkQrHint, textAlign: TextAlign.center, style: TextStyle(color: context.appTextSecondary, fontSize: 12)),
+    ]);
   }
 
   void _openLiveMap(PartnerPackage p) {
@@ -145,6 +178,8 @@ class _PartnerPackageDetailScreenState extends State<PartnerPackageDetailScreen>
         actions: [
           if (p?.qrPayload != null)
             IconButton(onPressed: () => _showQr(p!), tooltip: l.pkQrTitle, icon: const Icon(Icons.qr_code_2_rounded)),
+          if (p != null)
+            IconButton(onPressed: _printInvoice, tooltip: l.pkPrintInvoice, icon: const Icon(Icons.print_rounded)),
           if (p?.trackingUrl != null && !(p?.isFinished ?? true))
             IconButton(
               tooltip: l.pkShareLink,
@@ -175,6 +210,10 @@ class _PartnerPackageDetailScreenState extends State<PartnerPackageDetailScreen>
                 children: [
                   _header(p, l),
                   const SizedBox(height: 12),
+                  if (p.qrPayload != null && !p.isFinished) ...[
+                    _card(l.pkDeliveryCode, Icons.qr_code_2_rounded, _codeCard(p, l)),
+                    const SizedBox(height: 12),
+                  ],
                   _card(l.pkTimeline, Icons.timeline_rounded, _Steps(pkg: p)),
                   if (p.driver != null) ...[
                     const SizedBox(height: 12),
@@ -235,11 +274,12 @@ class _PartnerPackageDetailScreenState extends State<PartnerPackageDetailScreen>
       'pending'   => l.pkWaitingConfirm,
       'confirmed' => l.pkFindingDriver,
       'failed'    => '${PackageUi.reason_(l, p.failureReason)} — ${l.pkReturningToShop}',
+      'at_roteh'  => '${PackageUi.reason_(l, p.failureReason)} — ${l.pkAtRotehSub}',
       'returned'  => PackageUi.reason_(l, p.failureReason),
       'cancelled' => p.cancellationReason ?? '',
       _           => '',
     };
-    final note = (p.status == 'failed' || p.status == 'returned') ? p.failureNote : null;
+    final note = const ['failed', 'at_roteh', 'returned'].contains(p.status) ? p.failureNote : null;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(color: c.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(16)),
@@ -370,11 +410,11 @@ class _Steps extends StatelessWidget {
     final times = <String, DateTime?>{for (final t in pkg.timeline) t.status: t.at};
     // Completed / in progress: the normal path. Cancelled, not delivered or
     // returned: the steps that actually happened, then the outcome.
-    final offPath = const ['cancelled', 'failed', 'returned'].contains(pkg.status);
+    final offPath = const ['cancelled', 'failed', 'at_roteh', 'returned'].contains(pkg.status);
     final steps = offPath
         ? <String>[
             ...pkg.timeline.map((t) => t.status).where((s) => s != pkg.status && s != 'cancelled'),
-            if (pkg.status == 'returned' && !pkg.timeline.any((t) => t.status == 'failed')) 'failed',
+            if ((pkg.status == 'returned' || pkg.status == 'at_roteh') && !pkg.timeline.any((t) => t.status == 'failed')) 'failed',
             pkg.status,
           ].toSet().toList()
         : PackageUi.statuses;
@@ -418,5 +458,45 @@ class _Steps extends StatelessWidget {
           ),
         ]),
     ]);
+  }
+}
+
+/// Cancel confirmation with an optional reason. Pops the reason ('' if none),
+/// or null when the partner keeps the package.
+class _CancelDialog extends StatefulWidget {
+  const _CancelDialog();
+
+  @override
+  State<_CancelDialog> createState() => _CancelDialogState();
+}
+
+class _CancelDialogState extends State<_CancelDialog> {
+  final _reason = TextEditingController();
+
+  @override
+  void dispose() {
+    _reason.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return AlertDialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      title: Text(l.pkCancelPackage),
+      content: Column(mainAxisSize: MainAxisSize.min, children: [
+        Text(l.pkCancelConfirm),
+        const SizedBox(height: 12),
+        TextField(controller: _reason, maxLength: 200, decoration: InputDecoration(labelText: l.pkCancelReason)),
+      ]),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(l.pkKeep)),
+        TextButton(
+          onPressed: () => Navigator.pop(context, _reason.text.trim()),
+          child: Text(l.pkCancelPackage, style: const TextStyle(color: AppTheme.danger)),
+        ),
+      ],
+    );
   }
 }

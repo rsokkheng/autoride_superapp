@@ -1,6 +1,6 @@
 {
-    "name": "ROTEH",
-    "short_name": "ROTEH",
+    "name": "ROTEH APP",
+    "short_name": "ROTEH APP",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

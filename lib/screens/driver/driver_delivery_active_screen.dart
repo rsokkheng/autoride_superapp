@@ -1,4 +1,6 @@
 import 'package:autoride_superapp/l10n/app_localizations.dart';
+import 'package_scan_screen.dart';
+import 'verify_payment_sheet.dart';
 import '../../l10n/l10n.dart';
 import 'dart:async';
 import 'dart:math' show pi, sin, cos, atan2;
@@ -96,13 +98,23 @@ class _DriverDeliveryActiveScreenState
   // Real coords from model — fallback to Phnom Penh centre if null
   static const _kFallback = LatLng(11.5680, 104.9195);
 
-  LatLng get _pickupLatLng => (widget.delivery.pickupLat != null && widget.delivery.pickupLng != null)
-      ? LatLng(widget.delivery.pickupLat!, widget.delivery.pickupLng!)
-      : _kFallback;
+  // Partner packages via the office: the leg's own route (pickup: shop → office,
+  // delivery: office → customer) when the staff list provided it.
+  LatLng get _pickupLatLng {
+    final r = widget.delivery.routeFrom;
+    if (r?.lat != null && r?.lng != null) return LatLng(r!.lat!, r.lng!);
+    return (widget.delivery.pickupLat != null && widget.delivery.pickupLng != null)
+        ? LatLng(widget.delivery.pickupLat!, widget.delivery.pickupLng!)
+        : _kFallback;
+  }
 
-  LatLng get _dropoffLatLng => (widget.delivery.dropoffLat != null && widget.delivery.dropoffLng != null)
-      ? LatLng(widget.delivery.dropoffLat!, widget.delivery.dropoffLng!)
-      : _kFallback;
+  LatLng get _dropoffLatLng {
+    final r = widget.delivery.routeTo;
+    if (r?.lat != null && r?.lng != null) return LatLng(r!.lat!, r.lng!);
+    return (widget.delivery.dropoffLat != null && widget.delivery.dropoffLng != null)
+        ? LatLng(widget.delivery.dropoffLat!, widget.delivery.dropoffLng!)
+        : _kFallback;
+  }
 
   bool get _headingToPickup =>
       _isMoving
@@ -212,7 +224,8 @@ class _DriverDeliveryActiveScreenState
       case 'picked_up':
       case 'in_transit':
       case 'delivery_failed': return _DeliveryPhase.inTransit;
-      case 'returned':        return _DeliveryPhase.completed;
+      case 'returned':
+      case 'at_roteh':        return _DeliveryPhase.completed;
       case 'completed':   return _DeliveryPhase.completed;
       default:            return _DeliveryPhase.headingToPickup;
     }
@@ -267,7 +280,7 @@ class _DriverDeliveryActiveScreenState
           title: _isMoving
               ? l10n.movingFrom
               : l10n.pickup,
-          snippet: widget.delivery.pickupAddress,
+          snippet: widget.delivery.routeFrom?.address ?? widget.delivery.pickupAddress,
         ),
       ),
       Marker(
@@ -278,7 +291,7 @@ class _DriverDeliveryActiveScreenState
           title: _isMoving
               ? l10n.movingTo
               : l10n.dropoff,
-          snippet: widget.delivery.dropoffAddress,
+          snippet: widget.delivery.routeTo?.address ?? widget.delivery.dropoffAddress,
         ),
       ),
     ]);
@@ -490,6 +503,18 @@ class _DriverDeliveryActiveScreenState
         break;
 
       case _DeliveryPhase.arrivedAtPickup:
+        // Partner packages: pickup is confirmed by scanning the package QR.
+        if (widget.delivery.isPartnerPackage) {
+          final l = AppLocalizations.of(context);
+          final r = await _scan(widget.delivery.isDeliveryLeg ? l.drvScanCollectOffice : l.drvScanPickup);
+          if (r == null || r['action'] != 'pickup_confirmed') break;
+          setState(() {
+            _deliveryPhase = _DeliveryPhase.inTransit;
+            if (_driverLatLng != null) _fetchLiveRoute(_driverLatLng!);
+          });
+          _showPhaseSnack(widget.delivery.isPickupLeg ? l.drvBringToOfficeMsg : l.packagePickedUpHeadingToDropoff);
+          break;
+        }
         await ApiService.startDelivery(widget.delivery.id);
         setState(() {
           _deliveryPhase = _DeliveryPhase.inTransit;
@@ -504,6 +529,17 @@ class _DriverDeliveryActiveScreenState
         if (_failed) {
           await ApiService.returnDeliveryToShop(widget.delivery.id);
           await _finishReturned();
+          break;
+        }
+        // Pickup leg: scan at the ROTEH office — the driver's part is done.
+        if (widget.delivery.isPartnerPackage && widget.delivery.isPickupLeg) {
+          final r = await _scan(AppLocalizations.of(context).drvScanAtOffice);
+          if (r != null && r['action'] == 'office_received') await _finishAtOffice();
+          break;
+        }
+        // Partner packages: scan at handover, then verify the payment.
+        if (widget.delivery.isPartnerPackage) {
+          await _scanAndVerify();
           break;
         }
         DeliveryModel? completedDelivery;
@@ -551,9 +587,57 @@ class _DriverDeliveryActiveScreenState
     }
   }
 
+  /// Scan a package QR; returns the server response only when it is THIS
+  /// package (otherwise shows why and returns null).
+  Future<Map<String, dynamic>?> _scan(String title) async {
+    final l = AppLocalizations.of(context);
+    final code = await Navigator.push<String>(context,
+        MaterialPageRoute(builder: (_) => PackageScanScreen(title: title), fullscreenDialog: true));
+    if (code == null || !mounted) return null;
+    try {
+      final r = await ApiService.scanDeliveryQr(code);
+      final id = ((r['delivery'] as Map?)?['id'] as num?)?.toInt();
+      if (id != null && id != widget.delivery.id) {
+        _snackError(l.drvWrongPackage);
+        return null;
+      }
+      return r;
+    } on ApiException catch (e) {
+      _snackError(e.message);
+      return null;
+    }
+  }
+
+  void _snackError(String msg) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(msg), backgroundColor: AppTheme.danger, behavior: SnackBarBehavior.floating));
+  }
+
+  /// Handover: scan → verify payment (cash ៛/$ / bank) → completed.
+  Future<void> _scanAndVerify() async {
+    final r = await _scan(AppLocalizations.of(context).drvScanDeliver);
+    if (r == null || r['action'] != 'verify_payment' || !mounted) return;
+    final res = await VerifyPaymentSheet.show(context,
+        deliveryId: widget.delivery.id,
+        expectedKhr: (r['expected_khr'] as num?)?.toInt() ?? (widget.delivery.packageAmount ?? 0),
+        khrPerUsd: (r['khr_per_usd'] as num?)?.toInt() ?? 4100);
+    if (res == null || !mounted) return; // cancelled — scan again when ready
+    DeliveryModel? done;
+    try { done = await ApiService.getDelivery(widget.delivery.id); } catch (_) {}
+    if (!mounted) return;
+    setState(() { _failed = false; _deliveryPhase = _DeliveryPhase.completed; _completed = true; });
+    await _showCompleteSummary(done ?? widget.delivery);
+  }
+
   /// Receiver answered after all — finish as a normal delivery.
   Future<void> _deliveredAfterAll() async {
     if (_acting) return;
+    if (widget.delivery.isPartnerPackage) {
+      setState(() => _acting = true);
+      try { await _scanAndVerify(); } finally { if (mounted && !_completed) setState(() => _acting = false); }
+      return;
+    }
     setState(() { _acting = true; });
     try {
       final done = await ApiService.completeDelivery(widget.delivery.id);
@@ -569,6 +653,34 @@ class _DriverDeliveryActiveScreenState
     } catch (_) {
       if (mounted) setState(() => _acting = false);
     }
+  }
+
+  /// Pickup leg finished: the office has the package now.
+  Future<void> _finishAtOffice() async {
+    _stopStatusWatch();
+    LocationService.instance.stopTracking(widget.driverIdStr);
+    setState(() { _deliveryPhase = _DeliveryPhase.completed; _completed = true; });
+    final l = AppLocalizations.of(context);
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        icon: const Icon(Icons.warehouse_rounded, color: AppTheme.accent, size: 48),
+        title: Text(l.drvReceivedAtOffice, textAlign: TextAlign.center),
+        actions: [
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: () => Navigator.pop(ctx),
+              style: AppTheme.confirmButtonStyle(),
+              child: Text(l.ok),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (mounted && Navigator.of(context).canPop()) Navigator.of(context).pop();
   }
 
   Future<void> _finishReturned() async {
@@ -912,8 +1024,10 @@ class _BottomPanel extends StatelessWidget {
     }
     switch (deliveryPhase) {
       case _DeliveryPhase.headingToPickup:  return l.arrivedAtPickup;
-      case _DeliveryPhase.arrivedAtPickup:  return l.packagePickedUp;
-      case _DeliveryPhase.inTransit:        return failed ? l.drvReturnedToShop : l.markAsDelivered;
+      case _DeliveryPhase.arrivedAtPickup:  return !delivery.isPartnerPackage ? l.packagePickedUp
+          : delivery.isDeliveryLeg ? l.drvScanCollectOffice : l.drvScanPickup;
+      case _DeliveryPhase.inTransit:        return failed ? l.drvReturnedToShop
+          : delivery.isPartnerPackage ? (delivery.isPickupLeg ? l.drvScanAtOffice : l.drvScanDeliver) : l.markAsDelivered;
       case _DeliveryPhase.completed:        return l.done;
     }
   }
@@ -928,9 +1042,10 @@ class _BottomPanel extends StatelessWidget {
       }
     }
     switch (deliveryPhase) {
-      case _DeliveryPhase.headingToPickup: return l.headingToSender;
-      case _DeliveryPhase.arrivedAtPickup: return l.atPickupCollectPackage;
-      case _DeliveryPhase.inTransit:       return failed ? l.drvReturningTitle : l.onTheWayToRecipient;
+      case _DeliveryPhase.headingToPickup: return delivery.isDeliveryLeg ? l.drvHeadToOffice : l.headingToSender;
+      case _DeliveryPhase.arrivedAtPickup: return delivery.isDeliveryLeg ? l.drvAtOfficeCollect : l.atPickupCollectPackage;
+      case _DeliveryPhase.inTransit:       return failed ? l.drvReturningTitle
+          : delivery.isPickupLeg ? l.drvBringToOfficeMsg : l.onTheWayToRecipient;
       case _DeliveryPhase.completed:       return l.deliveredExcl;
     }
   }
@@ -1003,7 +1118,7 @@ class _BottomPanel extends StatelessWidget {
             Row(children: [
               Icon(Icons.circle, color: AppTheme.success, size: 8),
               SizedBox(width: 8),
-              Expanded(child: Text(delivery.pickupAddress,
+              Expanded(child: Text(delivery.routeFrom?.address ?? delivery.pickupAddress,
                   style: TextStyle(color: context.appTextSecondary, fontSize: 12),
                   maxLines: 1, overflow: TextOverflow.ellipsis)),
             ]),
@@ -1012,7 +1127,7 @@ class _BottomPanel extends StatelessWidget {
             Row(children: [
               Icon(Icons.location_on, color: AppTheme.accentOrange, size: 10),
               SizedBox(width: 8),
-              Expanded(child: Text(delivery.dropoffAddress,
+              Expanded(child: Text(delivery.routeTo?.address ?? delivery.dropoffAddress,
                   style: TextStyle(color: context.appTextSecondary, fontSize: 12),
                   maxLines: 1, overflow: TextOverflow.ellipsis)),
             ]),
@@ -1028,7 +1143,7 @@ class _BottomPanel extends StatelessWidget {
           ),
 
         // Partner package (staff job): cash to collect from the receiver.
-        if (delivery.isPartnerPackage && delivery.cashToCollect > 0 && !_isDone)
+        if (delivery.isPartnerPackage && !delivery.isPickupLeg && delivery.cashToCollect > 0 && !_isDone)
           Container(
             margin: const EdgeInsets.only(bottom: 10),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -1071,7 +1186,7 @@ class _BottomPanel extends StatelessWidget {
           ),
 
         // Can't deliver (cannot contact receiver…) / receiver answered after all.
-        if (!isMoving && !readOnly && !_isDone && deliveryPhase == _DeliveryPhase.inTransit)
+        if (!isMoving && !readOnly && !_isDone && deliveryPhase == _DeliveryPhase.inTransit && !delivery.isPickupLeg)
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: SizedBox(

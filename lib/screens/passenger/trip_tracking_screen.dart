@@ -26,6 +26,7 @@ import '../shared/ride_chat_screen.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/location_display.dart';
 import '../../utils/app_log.dart';
+import '../../utils/sos.dart';
 import '../../main.dart' show appLocale;
 import '../../widgets/tablet_frame.dart';
 
@@ -129,8 +130,6 @@ class _TripTrackingScreenState extends State<TripTrackingScreen>
   // Masked driver phone (fetched once driver is assigned)
   String? _driverPhone;
 
-  // SOS state
-  bool _sosLoading = false;
 
   // Mutable driver info — updated when driver is assigned after booking
   late String _driverName;
@@ -1461,8 +1460,6 @@ class _TripTrackingScreenState extends State<TripTrackingScreen>
             bottom: 302,
             child: Column(children: [
               _MapBtn(icon: Icons.my_location, onTap: _goToMyLocation),
-              const SizedBox(height: 8),
-              _MapBtn(icon: Icons.layers_outlined, onTap: () {}),
             ]),
           ),
 
@@ -1738,10 +1735,9 @@ class _TripTrackingScreenState extends State<TripTrackingScreen>
                           else if (_driverAssigned)
                             _ActionBtn(
                               icon:    Icons.sos_outlined,
-                              label:   _sosLoading ? '...' : 'SOS',
-                              onTap:   _sosLoading ? () {} : _sendSos,
+                              label:   'SOS',
+                              onTap:   () => showSosDialog(context, rideId: widget.rideId),
                               danger:  true,
-                              loading: _sosLoading,
                             ),
                         ],
                       ),
@@ -1778,63 +1774,6 @@ class _TripTrackingScreenState extends State<TripTrackingScreen>
       _driverAssigned &&
       _rideStatus != 'completed' &&
       _rideStatus != 'cancelled';
-
-  // ── SOS ────────────────────────────────────────────────────────────────────
-
-  Future<void> _sendSos() async {
-    if (widget.rideId == null) return;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text(AppLocalizations.of(context).sendSOSQuestion,
-            style: TextStyle(color: Colors.red, fontWeight: FontWeight.w800)),
-        content: Text(
-            AppLocalizations.of(context).anSosAlertWillBe),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(AppLocalizations.of(context).cancel)),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: AppTheme.confirmButtonStyle(background: Colors.red),
-            child: Text(AppLocalizations.of(context).sendSOS),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) return;
-    setState(() => _sosLoading = true);
-    try {
-      final result = await ApiService.sendSos(widget.rideId!);
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(result.contactsNotified > 0
-            ? AppLocalizations.of(context).trSosSentToContacts(result.contactsNotified)
-            : AppLocalizations.of(context).sosAlertSent),
-        backgroundColor: Colors.red,
-        behavior: SnackBarBehavior.floating,
-      ));
-    } on ApiException catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(e.message),
-          backgroundColor: Colors.red,
-          behavior: SnackBarBehavior.floating,
-        ));
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('${AppLocalizations.of(context).sosFailed}: $e'),
-          backgroundColor: Colors.red,
-          behavior: SnackBarBehavior.floating,
-        ));
-      }
-    } finally {
-      if (mounted) setState(() => _sosLoading = false);
-    }
-  }
 
   // ── Call driver ────────────────────────────────────────────────────────────
 

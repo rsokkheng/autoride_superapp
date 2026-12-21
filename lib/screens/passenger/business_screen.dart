@@ -186,17 +186,6 @@ class _NoAccountViewState extends State<_NoAccountView> {
     super.dispose();
   }
 
-  void _fillSample() => setState(() {
-    _nameCtrl.text     = 'Acme Corp';
-    _taxCtrl.text      = 'K001234567';
-    _industryCtrl.text = 'Technology';
-    _contactCtrl.text  = 'Dara Sok';
-    _phoneCtrl.text    = '0123456789';
-    _emailCtrl.text    = 'finance@acme.com';
-    _addressCtrl.text  = 'Phnom Penh, Cambodia';
-    _billingCycle      = 'monthly';
-  });
-
   Future<void> _register() async {
     if (_nameCtrl.text.trim().isEmpty) return;
     final phoneError = validateLocalPhone(normalizeLocalPhone(_phoneCtrl.text));
@@ -318,15 +307,6 @@ class _NoAccountViewState extends State<_NoAccountView> {
         Row(children: [
           _SectionLabel(AppLocalizations.of(context).registerBusiness),
           const Spacer(),
-          TextButton(
-            onPressed: _fillSample,
-            style: TextButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              foregroundColor: AppTheme.accent,
-            ),
-            child: Text(AppLocalizations.of(context).fillSampleData,
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-          ),
         ]),
         const SizedBox(height: 12),
         _Field(ctrl: _nameCtrl,     hint: AppLocalizations.of(context).companyNameRequiredHint, icon: Icons.business_rounded),

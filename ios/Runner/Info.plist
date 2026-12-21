@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>ROTEH</string>
+	<string>ROTEH APP</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -15,7 +15,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>ROTEH</string>
+	<string>ROTEH APP</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -29,7 +29,7 @@
 			<string>Editor</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>com.googleusercontent.apps.302191973529-02stgdte8n51t2hr3vdic9tnlnq94lk0</string>
+				<string>com.googleusercontent.apps.302191973529-t12mnd8tvqvsujcipeid6ls9irmfcuri</string>
 			</array>
 		</dict>
 		<dict>
@@ -37,7 +37,7 @@
 			<string>Editor</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>app-1-302191973529-ios-f1b5d4f2bcf1314ec7d408</string>
+				<string>app-1-302191973529-ios-1ea9706da5df01b3c7d408</string>
 			</array>
 		</dict>
 	</array>
@@ -50,7 +50,9 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>AutoRide needs access to your camera to take product photos.</string>
+	<string>ROTEH uses the camera to scan package QR codes and to take photos.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>ROTEH uses Face ID so you can sign in quickly and securely.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>ROTEH uses your location in the background so drivers can track their route and passengers receive live ETA updates.</string>
 	<key>NSLocationAlwaysUsageDescription</key>
@@ -58,12 +60,13 @@
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>ROTEH needs your location to show nearby EV stations, calculate routes, and track your trip in real time.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>AutoRide needs access to your photo library to upload product images.</string>
+	<string>ROTEH uses your photo library so you can choose photos for your profile, packages, documents and chat.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>remote-notification</string>
+		<string>fetch</string>
 	</array>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>

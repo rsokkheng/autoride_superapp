@@ -240,6 +240,7 @@ class _DeliveryTrackingScreenState extends State<DeliveryTrackingScreen> {
     // Could not deliver → package goes back to the sender.
     'delivery_failed': 'in_progress',
     'returned': 'in_progress',
+    'at_roteh': 'in_progress',
   };
 
   int get _stepIndex {
@@ -267,6 +268,7 @@ class _DeliveryTrackingScreenState extends State<DeliveryTrackingScreen> {
       return '${AppLocalizations.of(context).pkStatusFailed} — ${AppLocalizations.of(context).pkReturningToShop}';
     }
     if (_status == 'returned') return AppLocalizations.of(context).pkStatusReturned;
+    if (_status == 'at_roteh') return AppLocalizations.of(context).pkStatusAtRoteh;
     switch (_kStatusAlias[_status] ?? _status) {
       case 'requested':   return AppLocalizations.of(context).trLookingForDriver;
       case 'accepted':    return AppLocalizations.of(context).trDriverAssigned;

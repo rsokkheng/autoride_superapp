@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'package:autoride_superapp/utils/sheet_insets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -6,6 +5,7 @@ import 'package:autoride_superapp/theme/app_theme.dart';
 import 'package:autoride_superapp/widgets/common_widgets.dart';
 import '../../services/api_service.dart';
 import '../../utils/phone_utils.dart';
+import '../../utils/sos.dart';
 import '../../l10n/app_localizations.dart';
 
 // ── Tokens ──────────────────────────────────────────────────────────────────
@@ -26,8 +26,6 @@ class SafetyScreen extends StatefulWidget {
 class _SafetyScreenState extends State<SafetyScreen> {
   List<EmergencyContactModel> _contacts = [];
   bool    _contactsLoading = true;
-  bool    _sosLoading      = false;
-  bool    _fakeCallLoading = false;
   bool    _sharing         = false;
   String? _shareUrl;
 
@@ -42,44 +40,6 @@ class _SafetyScreenState extends State<SafetyScreen> {
     } catch (_) {
       if (mounted) setState(() => _contactsLoading = false);
     }
-  }
-
-  // ── SOS ──────────────────────────────────────────────────────────────────
-  Future<void> _sendSos() async {
-    final rideId = widget.activeRideId;
-    setState(() => _sosLoading = true);
-    try {
-      if (rideId != null) {
-        final r = await ApiService.sendSos(rideId);
-        if (!mounted) return;
-        _snack('${AppLocalizations.of(context).sosSentToPrefix} ${r.contactsNotified} ${AppLocalizations.of(context).contactsSuffix}', _red);
-      } else {
-        await ApiService.sendSosAlert(rideId: 0, message: AppLocalizations.of(context).emergencySosLabel);
-        if (!mounted) return;
-        _snack(AppLocalizations.of(context).sosAlertSent, _red);
-      }
-    } on ApiException catch (e) {
-      if (mounted) _snack(e.message, _red);
-    } catch (e) {
-      if (mounted) _snack(e.toString(), _red);
-    }
-    if (mounted) setState(() => _sosLoading = false);
-  }
-
-  // ── Fake call ─────────────────────────────────────────────────────────────
-  Future<void> _triggerFakeCall(int delay) async {
-    setState(() => _fakeCallLoading = true);
-    try {
-      final r = await ApiService.triggerFakeCall(delaySeconds: delay);
-      if (!mounted) return;
-      Navigator.pop(context); // close delay picker
-      _showFakeCallDialog(r);
-    } on ApiException catch (e) {
-      if (mounted) _snack(e.message, _red);
-    } catch (e) {
-      if (mounted) _snack(e.toString(), _red);
-    }
-    if (mounted) setState(() => _fakeCallLoading = false);
   }
 
   // ── Share trip ────────────────────────────────────────────────────────────
@@ -121,27 +81,6 @@ class _SafetyScreenState extends State<SafetyScreen> {
   }
 
   // ── Dialogs ───────────────────────────────────────────────────────────────
-  void _showFakeCallDialog(FakeCallResult r) {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => _FakeCallOverlay(result: r),
-    );
-  }
-
-  void _showFakeCallPicker() {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: context.appSurface,
-      shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (_) => _FakeCallPicker(
-        loading: _fakeCallLoading,
-        onPick: (d) => _triggerFakeCall(d),
-      ),
-    );
-  }
-
   void _showShareDialog(String url) {
     showDialog(
       context: context,
@@ -179,31 +118,6 @@ class _SafetyScreenState extends State<SafetyScreen> {
     );
   }
 
-  void _showSosConfirm() {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: context.appSurface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text(AppLocalizations.of(context).sendSOSQuestion, style: const TextStyle(color: _red, fontWeight: FontWeight.w800)),
-        content: Text(
-          _contacts.isEmpty
-              ? AppLocalizations.of(context).sosWillBeSentNoContacts
-              : '${AppLocalizations.of(context).sosWillBeSentToContactsPrefix} ${_contacts.length} ${AppLocalizations.of(context).emergencyContactsImmediatelySuffix}',
-          style: TextStyle(color: context.appTextSecondary, fontSize: 13)),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx),
-              child: Text(AppLocalizations.of(context).cancel, style: TextStyle(color: context.appTextSecondary))),
-          ElevatedButton(
-            onPressed: () { Navigator.pop(ctx); _sendSos(); },
-            style: AppTheme.confirmButtonStyle(background: _red),
-            child: Text(AppLocalizations.of(context).sendSOS),
-          ),
-        ],
-      ),
-    );
-  }
-
   void _showReportIncident() => showReportIncidentSheet(context, rideId: widget.activeRideId);
 
   void _showAddContact() {
@@ -231,7 +145,6 @@ class _SafetyScreenState extends State<SafetyScreen> {
           const SizedBox(height: 10),
           _ModalField(ctrl: relCtrl, hint: AppLocalizations.of(context).relationshipHintExample, icon: Icons.people_outline),
           const SizedBox(height: 10),
-          _NotifyRow(AppLocalizations.of(context).notifyOnSos, sos, (v) => setLocal(() => sos = v)),
           _NotifyRow(AppLocalizations.of(context).notifyOnTripShare, share, (v) => setLocal(() => share = v)),
           const SizedBox(height: 14),
           SizedBox(width: double.infinity,
@@ -295,7 +208,6 @@ class _SafetyScreenState extends State<SafetyScreen> {
           _ModalField(ctrl: phoneCtrl, hint: AppLocalizations.of(context).phoneNumberHint2, icon: Icons.phone_outlined,
               type: TextInputType.phone, inputFormatters: [FilteringTextInputFormatter.digitsOnly]),
           const SizedBox(height: 10),
-          _NotifyRow(AppLocalizations.of(context).notifyOnSos, sos, (v) => setLocal(() => sos = v)),
           _NotifyRow(AppLocalizations.of(context).notifyOnTripShare, share, (v) => setLocal(() => share = v)),
           const SizedBox(height: 14),
           SizedBox(width: double.infinity,
@@ -374,7 +286,7 @@ class _SafetyScreenState extends State<SafetyScreen> {
           children: [
             // ── SOS button ─────────────────────────────────────────────────
             GestureDetector(
-              onLongPress: _showSosConfirm,
+              onLongPress: () => showSosDialog(context, rideId: widget.activeRideId),
               child: Container(
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(vertical: 28),
@@ -386,10 +298,7 @@ class _SafetyScreenState extends State<SafetyScreen> {
                       blurRadius: 18, offset: Offset(0, 6))],
                 ),
                 child: Column(children: [
-                  _sosLoading
-                      ? SizedBox(width: 56, height: 56,
-                          child: CircularProgressIndicator(color: _white, strokeWidth: 3))
-                      : Container(
+                  Container(
                           width: 72, height: 72,
                           decoration: BoxDecoration(
                               color: _white.withValues(alpha: 0.2),
@@ -408,14 +317,6 @@ class _SafetyScreenState extends State<SafetyScreen> {
 
             // ── Quick actions ───────────────────────────────────────────────
             Row(children: [
-              Expanded(child: _ActionCard(
-                icon: Icons.phone_callback_rounded,
-                label: AppLocalizations.of(context).fakeCallLabel,
-                color: _green,
-                loading: _fakeCallLoading,
-                onTap: _showFakeCallPicker,
-              )),
-              SizedBox(width: 12),
               Expanded(child: _ActionCard(
                 icon: _shareUrl != null
                     ? Icons.link_off_rounded : Icons.share_location_rounded,
@@ -580,8 +481,6 @@ class _ContactTile extends StatelessWidget {
           ],
           const SizedBox(height: 6),
           Wrap(spacing: 6, children: [
-            if (c.notifyOnSos)
-              _MiniTag(AppLocalizations.of(context).sosTagLabel, _red),
             if (c.notifyOnTripShare)
               _MiniTag(AppLocalizations.of(context).tripShareTagLabel, AppTheme.accent),
           ]),
@@ -608,144 +507,6 @@ class _MiniTag extends StatelessWidget {
     child: Text(label, style: TextStyle(
         color: color, fontSize: 10, fontWeight: FontWeight.w700)),
   );
-}
-
-// ── Fake call delay picker ─────────────────────────────────────────────────
-
-class _FakeCallPicker extends StatelessWidget {
-  final bool loading;
-  final void Function(int) onPick;
-  const _FakeCallPicker({required this.loading, required this.onPick});
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final options = [
-      (5,  l.nowSecLabel),
-      (10, l.inSecLabel10),
-      (30, l.inSecLabel30),
-      (60, l.inMinLabel1),
-    ];
-    return Padding(
-      padding: EdgeInsets.fromLTRB(20, 20, 20, 30),
-      child: Column(mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(AppLocalizations.of(context).fakeCallChooseDelayTitle,
-            style: TextStyle(color: context.appTextPrimary, fontWeight: FontWeight.w800, fontSize: 16)),
-        SizedBox(height: 6),
-        Text(AppLocalizations.of(context).phoneWillRingDesc,
-            style: TextStyle(color: context.appTextSecondary, fontSize: 12)),
-        SizedBox(height: 16),
-        if (loading)
-          Center(child: CircularProgressIndicator(color: _green))
-        else
-          ...options.map((o) => GestureDetector(
-            onTap: () => onPick(o.$1),
-            child: Container(
-              width: double.infinity,
-              margin: EdgeInsets.only(bottom: 10),
-              padding: EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                  color: context.appCardBg, borderRadius: BorderRadius.circular(12)),
-              child: Row(children: [
-                Container(padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                        color: _green.withValues(alpha: 0.12), shape: BoxShape.circle),
-                    child: Icon(Icons.phone_callback_rounded, color: _green, size: 18)),
-                SizedBox(width: 12),
-                Text(o.$2, style: TextStyle(
-                    color: context.appTextPrimary, fontWeight: FontWeight.w600, fontSize: 14)),
-                Spacer(),
-                Icon(Icons.chevron_right, color: context.appTextSecondary, size: 18),
-              ]),
-            ),
-          )),
-      ]),
-    );
-  }
-}
-
-// ── Fake call overlay ──────────────────────────────────────────────────────
-
-class _FakeCallOverlay extends StatefulWidget {
-  final FakeCallResult result;
-  const _FakeCallOverlay({required this.result});
-  @override
-  State<_FakeCallOverlay> createState() => _FakeCallOverlayState();
-}
-
-class _FakeCallOverlayState extends State<_FakeCallOverlay> {
-  late int _remaining;
-  Timer? _timer;
-  bool _ringing = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _remaining = widget.result.delaySeconds;
-    _timer = Timer.periodic(const Duration(seconds: 1), (t) {
-      if (_remaining <= 1) {
-        t.cancel();
-        if (mounted) setState(() { _remaining = 0; _ringing = true; });
-      } else {
-        if (mounted) setState(() => _remaining--);
-      }
-    });
-  }
-
-  @override
-  void dispose() { _timer?.cancel(); super.dispose(); }
-
-  @override
-  Widget build(BuildContext context) {
-    return Dialog(
-      backgroundColor: Colors.transparent,
-      child: Container(
-        padding: const EdgeInsets.all(24),
-        decoration: BoxDecoration(
-          color: _ringing ? _green : context.appTextPrimary,
-          borderRadius: BorderRadius.circular(24),
-        ),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Container(width: 64, height: 64,
-              decoration: BoxDecoration(
-                  color: _white.withValues(alpha: 0.15), shape: BoxShape.circle),
-              child: Icon(_ringing ? Icons.phone_in_talk_rounded : Icons.phone_callback_rounded,
-                  color: _white, size: 32)),
-          const SizedBox(height: 16),
-          Text(
-            _ringing ? AppLocalizations.of(context).incomingCallEllipsis : '${AppLocalizations.of(context).fakeCallInPrefix} $_remaining ${AppLocalizations.of(context).secondsSuffix}',
-            style: const TextStyle(color: _white, fontSize: 18, fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(height: 6),
-          Text(widget.result.callerName,
-              style: TextStyle(color: _white.withValues(alpha: 0.9),
-                  fontSize: 15, fontWeight: FontWeight.w600)),
-          Text(widget.result.callerNumber,
-              style: TextStyle(color: _white.withValues(alpha: 0.7), fontSize: 13)),
-          const SizedBox(height: 24),
-          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            GestureDetector(
-              onTap: () => Navigator.pop(context),
-              child: Container(width: 56, height: 56,
-                  decoration: const BoxDecoration(color: _red, shape: BoxShape.circle),
-                  child: const Icon(Icons.call_end_rounded, color: _white, size: 28)),
-            ),
-            if (_ringing) ...[
-              const SizedBox(width: 40),
-              GestureDetector(
-                onTap: () => Navigator.pop(context),
-                child: Container(width: 56, height: 56,
-                    decoration: BoxDecoration(
-                        color: _white.withValues(alpha: 0.2), shape: BoxShape.circle),
-                    child: const Icon(Icons.call_rounded, color: _white, size: 28)),
-              ),
-            ],
-          ]),
-        ]),
-      ),
-    );
-  }
 }
 
 // ── Helper widgets ─────────────────────────────────────────────────────────

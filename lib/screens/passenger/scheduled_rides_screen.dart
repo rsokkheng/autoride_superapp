@@ -262,22 +262,6 @@ class _RideCard extends StatelessWidget {
           const SizedBox(height: 12),
           Row(children: [
             Expanded(
-              child: OutlinedButton(
-                onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(AppLocalizations.of(context).modifyComingSoon)),
-                  );
-                },
-                style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: AppTheme.accent),
-                  foregroundColor: AppTheme.accent,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                ),
-                child: Text(AppLocalizations.of(context).modifyBtn),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
               child: TextButton(
                 onPressed: onCancel,
                 style: TextButton.styleFrom(

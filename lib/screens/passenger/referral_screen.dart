@@ -14,7 +14,7 @@ class ReferralScreen extends StatefulWidget {
 
 class _ReferralScreenState extends State<ReferralScreen> {
   Map<String, dynamic> _data = {
-    'code': 'ROTEH',
+    'code': '',
     'referred_count': 0,
     'points_earned': 0,
     'referrals': [],
@@ -42,7 +42,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
     }
   }
 
-  String get _code => (_data['referral_code'] ?? _data['code']) as String? ?? 'ROTEH';
+  String get _code => (_data['referral_code'] ?? _data['code']) as String? ?? '';
   int get _referredCount => _data['referred_count'] as int? ?? 0;
   int get _totalEarnedKhr =>
       (_data['stats'] as Map<String, dynamic>?)?['total_earned_khr'] as int? ??

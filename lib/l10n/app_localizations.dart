@@ -29,7 +29,7 @@ class AppLocalizations {
 
   static const Map<String, Map<String, String>> _t = {
     'en': {
-     'appName': 'RETEH',
+     'appName': 'ROTEH',
       'tagline': 'ROTEH APP',
       'copyright': 'ROTEH APP © 2026 — All rights reserved',
       'whoAreYou': 'Who are you?',
@@ -302,7 +302,6 @@ class AppLocalizations {
       'trDidntReceiveCode': 'Didn\'t receive the code? ',
       'trResendInSeconds': 'Resend in {n}s',
       'trNoTasksNow': 'No {label} tasks right now',
-      'trSosFailedCall': 'SOS failed to send. Please call emergency services directly.',
       'trNoDestinationMeteredFare': 'This trip had no destination set — enter the metered fare to complete it.',
       'trCouldntAutoCalc': 'Couldn\'t auto-calculate a suggestion: ',
       'trFromKmTravelled': 'from {km} km',
@@ -495,7 +494,6 @@ class AppLocalizations {
       'trUpTo6Pax': 'Up to 6 pax',
       'trDriverArrivingPickup': '{name} is arriving at your pickup point.',
       'trDriverWaitingAt': '{name} is waiting at {place}',
-      'trSosSentToContacts': '🆘 SOS sent to {n} contact(s)',
       'trChatWithSupport': 'Chat with Support',
       'trPaidBySender': 'paid by sender',
       'trPaidByRecipient': 'paid by recipient',
@@ -576,6 +574,91 @@ class AppLocalizations {
       'trCouldNotCompleteTrip': 'Could not complete the trip — check your connection and try again.',
       'trSurchargesLine': 'Surcharges & minimum fare',
       'trMeterSoFar': 'Distance so far',
+      'drvScanCollectOffice': 'Scan to collect at office',
+      'drvScanAtOffice': 'Scan at the ROTEH office',
+      'drvBringToOfficeMsg': 'Bring the package to the ROTEH office',
+      'drvReceivedAtOffice': 'Package received at the office — thank you!',
+      'drvHeadToOffice': 'Head to the ROTEH office',
+      'drvAtOfficeCollect': 'At the office — collect the package',
+      'drvAtOffice': 'Handed to office',
+      'drvCollectAtOffice': 'Collect at office',
+      'drvBringToOffice': 'Bring to office',
+      'stfOutForDelivery': '{code} out for delivery',
+      'stfAtOfficeMsg': '{code} received at the office',
+      'pkStatusAtOffice': 'At ROTEH office',
+      'pkDeliveryCode': 'Delivery code',
+      'pkCopyCode': 'Copy code',
+      'pkCodeCopied': 'Code copied',
+      'pkPrintInvoice': 'Print invoice (80 mm)',
+      'stfActive': 'Active',
+      'stfNewPackages': 'New packages',
+      'stfOnTheWay': 'Delivering',
+      'stfCompleted': 'Completed',
+      'stfCashToday': 'Cash today',
+      'stfBalance': 'Account balance',
+      'stfQuickActions': 'Quick actions',
+      'stfManagePackages': 'Manage packages',
+      'stfWithdraw': 'Withdraw',
+      'stfScanQr': 'Scan QR',
+      'stfTodayStats': 'Today\'s stats',
+      'stfReceived': 'Received',
+      'stfUnsuccessful': 'Unsuccessful',
+      'stfWorkHours': 'Working hours',
+      'stfSuccessRate': 'Success rate',
+      'stfOtherServices': 'Other services',
+      'stfMapRoute': 'Map & route',
+      'stfFuel': 'Fuel',
+      'stfReports': 'Reports',
+      'stfRating': 'Rating',
+      'stfHelp': 'Help & support',
+      'stfSettings': 'Settings',
+      'stfRecent': 'Recent packages',
+      'stfNoRecent': 'No finished packages yet today.',
+      'stfNavHome': 'Home',
+      'stfNavPackages': 'Packages',
+      'stfNavScan': 'Receive job',
+      'stfNavWallet': 'Wallet',
+      'stfNavAccount': 'Account',
+      'stfPickedUp': '{code} picked up',
+      'stfDeliveredMsg': '{code} delivered',
+      'stfScanNext': 'Scan next',
+      'stfNoActive': 'No package to deliver right now.',
+      'stfRatingTitle': 'Your rating',
+      'pkStatusAtRoteh': 'At ROTEH',
+      'pkAtRotehSub': 'ROTEH will hand it back to your shop at the daily closing.',
+      'drvAtRoteh': 'Handed to ROTEH',
+      'drvMyPackages': 'My packages',
+      'drvToPickUp': 'To pick up',
+      'drvOnTheWay': 'On the way',
+      'drvNoPackagesAssigned': 'No packages assigned yet. ROTEH will assign packages to you here.',
+      'drvFinishedToday': 'Finished today',
+      'pkClosedWithRoteh': 'Closed with ROTEH',
+      'drvScanPickup': 'Scan package to pick up',
+      'drvScanDeliver': 'Scan package to deliver',
+      'drvScanHint': 'Point the camera at the QR code on the package',
+      'drvTypeCode': 'Type the code',
+      'drvTorch': 'Torch',
+      'drvCameraError': 'Cannot open the camera.',
+      'drvWrongPackage': 'This QR belongs to another package.',
+      'drvVerifyPayment': 'Verify payment received',
+      'drvCollectCod': 'Collect {amount} (COD) from the receiver',
+      'drvNoCodToCollect': 'No COD — nothing to collect',
+      'drvCash': 'Cash',
+      'drvRiel': 'Riel',
+      'drvDollar': 'Dollar',
+      'drvPaidByBank': 'Paid by bank transfer',
+      'drvBankRef': 'Bank reference (optional)',
+      'drvTotalReceived': 'Total received',
+      'drvDifferenceNote': 'Why is the amount different?',
+      'drvChooseBank': 'Choose the bank the receiver paid to.',
+      'drvNoteRequired': 'The amount is different from the COD — add a note.',
+      'drvVerifyAndComplete': 'Verify & complete',
+      'drvStaffTitle': 'ROTEH Staff · Partner packages',
+      'drvStaffSub': 'Paid by salary — you receive Partner packages only. Hand all collected cash to ROTEH.',
+      'drvTodayDelivered': 'Delivered today',
+      'drvToReturn': 'To bring back to ROTEH',
+      'drvCashToHandOver': 'Cash to hand over',
+      'drvMonthlySalary': 'Monthly salary',
       'pkFeeChargedToYou': 'ROTEH charges the delivery fee to you. The receiver pays only the item price (COD); ROTEH pays you COD − delivery fee. Without COD, you pay ROTEH the fee.',
       'pkPayFromCod': 'Deduct from COD / pay on daily statement',
       'drvCollectFromReceiver': 'Collect from receiver',
@@ -619,7 +702,7 @@ class AppLocalizations {
       'pkReasonWrongAddress': 'Wrong address',
       'pkReasonPostponed': 'Receiver asked to deliver later',
       'pkReasonOther': 'Other reason',
-      'pkReturningToShop': 'The driver is bringing it back to your shop',
+      'pkReturningToShop': 'The driver is bringing it back to ROTEH',
       'pkReports': 'Reports',
       'pkReportsSub': 'Daily, weekly and monthly',
       'pkDay': 'Day',
@@ -643,11 +726,11 @@ class AppLocalizations {
       'drvCantDeliver': 'Can\'t deliver',
       'drvCantDeliverTitle': 'Why can\'t you deliver?',
       'drvFailNote': 'Note (optional)',
-      'drvReportFail': 'Report & return to shop',
-      'drvReturningTitle': 'Return the package to the shop',
-      'drvReturnedToShop': 'Returned to shop',
+      'drvReportFail': 'Report & bring back to ROTEH',
+      'drvReturningTitle': 'Bring the package back to ROTEH',
+      'drvReturnedToShop': 'Finish — bring back to ROTEH',
       'drvDeliveredAfterAll': 'Receiver answered — mark delivered',
-      'drvReturnDone': 'Package returned to the shop',
+      'drvReturnDone': 'Package handed back to ROTEH',
       'pkPartnerServices': 'Partner Services',
       'pkCreatePackage': 'Create Package',
       'pkCreatePackageSub': 'ROTEH picks up & delivers',
@@ -970,7 +1053,6 @@ class AppLocalizations {
       'fare': 'Fare',
       'sendSOSQuestion': '🆘 Send SOS?',
       'sendSOS': 'Send SOS',
-      'sosFailed': 'SOS failed',
       'driverPhoneNotAvailable': 'Driver phone not available yet.',
       'cannotDialPrefix': 'Cannot dial',
       'onThisDevice': 'on this device.',
@@ -988,7 +1070,6 @@ class AppLocalizations {
       'noBusinessAccount': 'No Business Account',
       'registerOrJoinBusiness': 'Register your company or join an existing business account.',
       'enterInviteCode': 'Enter the invite code your company admin shared with you.',
-      'fillSampleData': 'Fill sample data',
       'leaveBusinessQuestion': 'Leave Business?',
       'loseBusinessAccess': 'You will no longer have access to business features.',
       'leave': 'Leave',
@@ -1165,7 +1246,6 @@ class AppLocalizations {
       'referralCodeOptional': 'Referral Code (optional)',
       'alreadyHaveAccount': 'Already have an account? ',
       'signIn': 'Sign In',
-      'demoAccounts': 'Demo Accounts',
       'sendOtp': 'Send OTP',
       'verifyAndSignIn': 'Verify & Sign In',
       'resendOtp': 'Resend OTP',
@@ -1262,7 +1342,6 @@ class AppLocalizations {
       'viewAll': 'View all',
       'waitingForAdminApproval': 'Waiting for admin approval…',
       // ── passenger_home screen ──
-      'n128Trips': '(128 trips)',
       // ── delivery_tracking_screen screen ──
       'areYouSureYouWant': 'Are you sure you want to cancel this delivery?',
       'cancelOrder': 'Cancel Order',
@@ -1288,7 +1367,6 @@ class AppLocalizations {
       'trackingLinkDeactivated': 'Tracking link deactivated',
       'viewSummary': 'View Summary',
       // ── trip_tracking_screen screen ──
-      'anSosAlertWillBe': 'An SOS alert will be sent to all your emergency contacts immediately.',
       'call': 'Call',
       'destination': 'Destination',
       'locatingYourDriver': 'Locating your driver…',
@@ -1407,7 +1485,6 @@ class AppLocalizations {
       'wrongPickupLocation': 'Wrong pickup location',
       'yourDriverIsOnThe': 'Your driver is on the way',
       'yourDriverIsOnThe2': 'Your driver is on the way to pick you up.',
-      'sosAlertSent': '🆘 SOS alert sent',
       'youReAlmostAtYour': '🔔 You\'re almost at your destination',
       // ── ride_booking messages ──
       'abaPay': 'ABA Pay',
@@ -1478,10 +1555,6 @@ class AppLocalizations {
       'sun': 'Sun',
       // ── Driver home screen ──
       'stairsCarry': ' Stairs carry',
-      'n1204Trips': ' · 1,204 trips',
-      'n1204Trips2': '(1,204 trips)',
-      'n3Of5PeakHour': '3 of 5 peak-hour trips completed today',
-      'n4Consecutive5StarRatings': '4 consecutive 5-star ratings!',
       'n5StarStreak': '5-Star Streak 🔥',
       'accountHolderName': 'Account Holder Name',
       'accountNumber': 'Account Number',
@@ -1708,16 +1781,18 @@ class AppLocalizations {
       'callNow': 'Call Now',
       'completeTrip': 'Complete Trip',
       'emergencySos': 'Emergency SOS',
+      'sosCallPrompt': 'Call emergency services now. Tell them where you are.',
+      'sosPolice': 'Police',
+      'sosAmbulance': 'Ambulance',
+      'sosDialManually': 'Could not open the phone app. Please dial {n}.',
       'enable': 'Enable',
       'enterFinalFare': 'Enter Final Fare',
       'locationPermissionDeniedLiveTracking': 'Location permission denied — live tracking and fare ',
       'sos': 'SOS',
       'sendSos': 'Send SOS',
       'thisTripHadNoDestination': 'This trip had no destination set — here\'s the calculated summary.',
-      'thisWillAlertEmergencyServices': 'This will alert emergency services and notify ROTEH APP operations team with your location.',
       'tripCompleted2': 'Trip Completed',
       'kmH': 'km/h',
-      'sosSentHelpIsOn': '🚨 SOS Sent! Help is on the way.',
       // ── Driver active trip screen ──
       'passengerNumberPrefix': 'Passenger #',
       'noDestinationAskPassenger': 'No destination — ask passenger',
@@ -2110,7 +2185,6 @@ class AppLocalizations {
       'safetyCenterTitle': 'Safety Center',
       'emergencySosLabel': 'Emergency SOS',
       'holdToActivate': 'Hold for 1 second to activate',
-      'fakeCallLabel': 'Fake Call',
       'stopSharingLabel': 'Stop Sharing',
       'reportLabel': 'Report',
       'emergencyContactsTitle': 'Emergency Contacts',
@@ -2119,14 +2193,11 @@ class AppLocalizations {
       'emergencyPhoneNumbers': 'Emergency: 117 / 119',
       'reportIncidentLabel': 'Report Incident',
       'safetyGuidelinesLabel': 'Safety Guidelines',
-      'sosSentToPrefix': '🆘 SOS sent to',
       'contactsSuffix': 'contact(s)',
       'noActiveRideToShare': 'No active ride to share',
       'sharingStopped': 'Sharing stopped',
       'tripLinkSharedTitle': 'Trip Link Shared',
       'shareLinkTrackDesc': 'Share this link so others can track your trip in real time.',
-      'sosWillBeSentNoContacts': 'An SOS alert will be sent immediately. No emergency contacts added yet.',
-      'sosWillBeSentToContactsPrefix': 'SOS will be sent to',
       'emergencyContactsImmediatelySuffix': 'emergency contact(s) immediately.',
       'harassmentTag': 'Harassment',
       'unsafeDrivingTitleTag': 'Unsafe Driving',
@@ -2146,17 +2217,7 @@ class AppLocalizations {
       'removeContactQuestion': 'Remove contact?',
       'willBeRemovedFromContactsSuffix': 'will be removed from your emergency contacts.',
       'contactRemoved': 'Contact removed',
-      'sosTagLabel': 'SOS',
       'tripShareTagLabel': 'Trip Share',
-      'fakeCallChooseDelayTitle': 'Fake Call — Choose Delay',
-      'phoneWillRingDesc': 'Your phone will ring after the selected delay.',
-      'nowSecLabel': 'Now (5 sec)',
-      'inSecLabel10': 'In 10 sec',
-      'inSecLabel30': 'In 30 sec',
-      'inMinLabel1': 'In 1 min',
-      'incomingCallEllipsis': 'Incoming Call…',
-      'fakeCallInPrefix': 'Fake call in',
-      'secondsSuffix': 's…',
       // ── saved_places_screen ──
       'deletePlaceQuestion': 'Delete place?',
       'removePlacePrefix': 'Remove',
@@ -2189,8 +2250,6 @@ class AppLocalizations {
       'rideCancelledPeriod': 'Ride cancelled.',
       'noUpcomingRides': 'No upcoming rides',
       'scheduleRideToSeeHere': 'Schedule a ride to see it here.',
-      'modifyComingSoon': 'Modify coming soon.',
-      'modifyBtn': 'Modify',
       'jan': 'Jan', 'feb': 'Feb', 'mar': 'Mar', 'apr': 'Apr',
       'may': 'May', 'jun': 'Jun', 'jul': 'Jul', 'aug': 'Aug',
       'sep': 'Sep', 'oct': 'Oct', 'nov': 'Nov', 'dec': 'Dec',
@@ -2673,7 +2732,6 @@ class AppLocalizations {
       'trDidntReceiveCode': 'មិនទាន់ទទួលបានលេខកូដ? ',
       'trResendInSeconds': 'ផ្ញើម្តងទៀតក្នុង {n}វិ',
       'trNoTasksNow': 'មិនមានការងារ{label}ទេនៅពេលនេះ',
-      'trSosFailedCall': 'មិនអាចផ្ញើ SOS បានទេ សូមហៅសេវាសង្គ្រោះបន្ទាន់ដោយផ្ទាល់',
       'trNoDestinationMeteredFare': 'ដំណើរនេះគ្មានគោលដៅ — សូមបញ្ចូលថ្លៃតាមម៉ែត្រ ដើម្បីបញ្ចប់',
       'trCouldntAutoCalc': 'មិនអាចគណនាដោយស្វ័យប្រវត្តិបានទេ៖ ',
       'trFromKmTravelled': 'ពី {km} គ.ម',
@@ -2866,7 +2924,6 @@ class AppLocalizations {
       'trUpTo6Pax': 'រហូតដល់ ៦ នាក់',
       'trDriverArrivingPickup': '{name} កំពុងមកដល់ទីតាំងទទួលរបស់អ្នក',
       'trDriverWaitingAt': '{name} កំពុងរង់ចាំនៅ {place}',
-      'trSosSentToContacts': '🆘 បានផ្ញើ SOS ទៅទំនាក់ទំនង {n} នាក់',
       'trChatWithSupport': 'ជជែកជាមួយផ្នែកជំនួយ',
       'trPaidBySender': 'បង់ដោយអ្នកផ្ញើ',
       'trPaidByRecipient': 'បង់ដោយអ្នកទទួល',
@@ -2947,6 +3004,91 @@ class AppLocalizations {
       'trCouldNotCompleteTrip': 'មិនអាចបញ្ចប់ដំណើរបានទេ — សូមពិនិត្យអ៊ីនធឺណិត ហើយព្យាយាមម្តងទៀត។',
       'trSurchargesLine': 'ថ្លៃបន្ថែម និងថ្លៃអប្បបរមា',
       'trMeterSoFar': 'ចម្ងាយរហូតមកដល់ពេលនេះ',
+      'drvScanCollectOffice': 'ស្កេនដើម្បីយកនៅការិយាល័យ',
+      'drvScanAtOffice': 'ស្កេននៅការិយាល័យ ROTEH',
+      'drvBringToOfficeMsg': 'យកកញ្ចប់មកការិយាល័យ ROTEH',
+      'drvReceivedAtOffice': 'ការិយាល័យបានទទួលកញ្ចប់ហើយ — សូមអរគុណ!',
+      'drvHeadToOffice': 'ធ្វើដំណើរទៅការិយាល័យ ROTEH',
+      'drvAtOfficeCollect': 'នៅការិយាល័យ — យកកញ្ចប់',
+      'drvAtOffice': 'បានប្រគល់ការិយាល័យ',
+      'drvCollectAtOffice': 'ទៅយកនៅការិយាល័យ',
+      'drvBringToOffice': 'យកមកការិយាល័យ',
+      'stfOutForDelivery': '{code} ចេញដឹកជូនអតិថិជន',
+      'stfAtOfficeMsg': 'ការិយាល័យបានទទួល {code}',
+      'pkStatusAtOffice': 'នៅការិយាល័យ ROTEH',
+      'pkDeliveryCode': 'លេខកូដដឹកជញ្ជូន',
+      'pkCopyCode': 'ចម្លងលេខកូដ',
+      'pkCodeCopied': 'បានចម្លងលេខកូដ',
+      'pkPrintInvoice': 'បោះពុម្ពវិក្កយបត្រ (80 mm)',
+      'stfActive': 'សកម្ម',
+      'stfNewPackages': 'កញ្ចប់ថ្មី',
+      'stfOnTheWay': 'កំពុងដឹកជញ្ជូន',
+      'stfCompleted': 'បញ្ចប់ជោគជ័យ',
+      'stfCashToday': 'សាច់ប្រាក់ថ្ងៃនេះ',
+      'stfBalance': 'សមតុល្យគណនី',
+      'stfQuickActions': 'មុខងាររហ័ស',
+      'stfManagePackages': 'គ្រប់គ្រងកញ្ចប់',
+      'stfWithdraw': 'ដកប្រាក់',
+      'stfScanQr': 'ស្កេន QR',
+      'stfTodayStats': 'ស្ថិតិថ្ងៃនេះ',
+      'stfReceived': 'បានទទួល',
+      'stfUnsuccessful': 'មិនជោគជ័យ',
+      'stfWorkHours': 'ម៉ោងការងារ',
+      'stfSuccessRate': 'អត្រាជោគជ័យ',
+      'stfOtherServices': 'សេវាកម្មផ្សេងៗ',
+      'stfMapRoute': 'ផែនទី & ផ្លូវ',
+      'stfFuel': 'ប្រេងឥន្ធនៈ',
+      'stfReports': 'របាយការណ៍',
+      'stfRating': 'ការវាយតម្លៃ',
+      'stfHelp': 'ជំនួយ & គាំទ្រ',
+      'stfSettings': 'ការកំណត់',
+      'stfRecent': 'កញ្ចប់ថ្មីៗ',
+      'stfNoRecent': 'មិនទាន់មានកញ្ចប់បានបញ្ចប់ថ្ងៃនេះទេ។',
+      'stfNavHome': 'ទំព័រដើម',
+      'stfNavPackages': 'កញ្ចប់',
+      'stfNavScan': 'ទទួលការងារ',
+      'stfNavWallet': 'កាបូប',
+      'stfNavAccount': 'គណនី',
+      'stfPickedUp': 'បានទទួល {code}',
+      'stfDeliveredMsg': 'បានដឹកដល់ {code}',
+      'stfScanNext': 'ស្កេនបន្ត',
+      'stfNoActive': 'មិនមានកញ្ចប់ត្រូវដឹកនៅពេលនេះទេ។',
+      'stfRatingTitle': 'ការវាយតម្លៃរបស់អ្នក',
+      'pkStatusAtRoteh': 'នៅ ROTEH',
+      'pkAtRotehSub': 'ROTEH នឹងប្រគល់ត្រឡប់ទៅហាងរបស់អ្នក ពេលបិទបញ្ជីប្រចាំថ្ងៃ។',
+      'drvAtRoteh': 'បានប្រគល់ឲ្យ ROTEH',
+      'drvMyPackages': 'កញ្ចប់របស់ខ្ញុំ',
+      'drvToPickUp': 'ត្រូវទៅយក',
+      'drvOnTheWay': 'កំពុងដឹក',
+      'drvNoPackagesAssigned': 'មិនទាន់មានកញ្ចប់។ ROTEH នឹងចាត់កញ្ចប់ឲ្យអ្នកនៅទីនេះ។',
+      'drvFinishedToday': 'បានបញ្ចប់ថ្ងៃនេះ',
+      'pkClosedWithRoteh': 'បានបិទបញ្ជីជាមួយ ROTEH',
+      'drvScanPickup': 'ស្កេនកញ្ចប់ ដើម្បីទទួល',
+      'drvScanDeliver': 'ស្កេនកញ្ចប់ ដើម្បីប្រគល់',
+      'drvScanHint': 'តម្រង់កាមេរ៉ាទៅ QR លើកញ្ចប់',
+      'drvTypeCode': 'វាយលេខកូដ',
+      'drvTorch': 'ពិល',
+      'drvCameraError': 'មិនអាចបើកកាមេរ៉ាបានទេ។',
+      'drvWrongPackage': 'QR នេះជារបស់កញ្ចប់ផ្សេង។',
+      'drvVerifyPayment': 'ផ្ទៀងផ្ទាត់ប្រាក់ដែលបានទទួល',
+      'drvCollectCod': 'ប្រមូល {amount} (COD) ពីអ្នកទទួល',
+      'drvNoCodToCollect': 'គ្មាន COD — មិនបាច់ប្រមូល',
+      'drvCash': 'សាច់ប្រាក់',
+      'drvRiel': 'រៀល',
+      'drvDollar': 'ដុល្លារ',
+      'drvPaidByBank': 'បង់តាមធនាគារ',
+      'drvBankRef': 'លេខយោងធនាគារ (ស្រេចចិត្ត)',
+      'drvTotalReceived': 'សរុបបានទទួល',
+      'drvDifferenceNote': 'ហេតុអ្វីចំនួនទឹកប្រាក់ខុសគ្នា?',
+      'drvChooseBank': 'សូមជ្រើសធនាគារដែលអ្នកទទួលបានបង់។',
+      'drvNoteRequired': 'ចំនួនខុសពី COD — សូមសរសេរមូលហេតុ។',
+      'drvVerifyAndComplete': 'ផ្ទៀងផ្ទាត់ និងបញ្ចប់',
+      'drvStaffTitle': 'បុគ្គលិក ROTEH · ដឹកកញ្ចប់ដៃគូ',
+      'drvStaffSub': 'ទទួលប្រាក់ខែ — អ្នកទទួលតែកញ្ចប់ដៃគូប៉ុណ្ណោះ។ ប្រគល់សាច់ប្រាក់ដែលប្រមូលបានទាំងអស់ឲ្យ ROTEH។',
+      'drvTodayDelivered': 'ដឹកដល់ថ្ងៃនេះ',
+      'drvToReturn': 'ត្រូវយកមក ROTEH',
+      'drvCashToHandOver': 'សាច់ប្រាក់ត្រូវប្រគល់',
+      'drvMonthlySalary': 'ប្រាក់ខែ',
       'pkFeeChargedToYou': 'ROTEH គិតថ្លៃដឹកពីអ្នក។ អ្នកទទួលបង់តែតម្លៃទំនិញ (COD)។ ROTEH បង់ឲ្យអ្នក = COD − ថ្លៃដឹក។ បើគ្មាន COD អ្នកបង់ថ្លៃដឹកឲ្យ ROTEH។',
       'pkPayFromCod': 'កាត់ពី COD / បង់តាមរបាយការណ៍ប្រចាំថ្ងៃ',
       'drvCollectFromReceiver': 'ប្រមូលពីអ្នកទទួល',
@@ -2990,7 +3132,7 @@ class AppLocalizations {
       'pkReasonWrongAddress': 'អាសយដ្ឋានខុស',
       'pkReasonPostponed': 'អ្នកទទួលស្នើឲ្យដឹកពេលក្រោយ',
       'pkReasonOther': 'មូលហេតុផ្សេងៗ',
-      'pkReturningToShop': 'អ្នកបើកបរកំពុងយកត្រឡប់មកហាងរបស់អ្នក',
+      'pkReturningToShop': 'អ្នកបើកបរកំពុងយកត្រឡប់មក ROTEH',
       'pkReports': 'របាយការណ៍',
       'pkReportsSub': 'ប្រចាំថ្ងៃ សប្តាហ៍ និងខែ',
       'pkDay': 'ថ្ងៃ',
@@ -3014,11 +3156,11 @@ class AppLocalizations {
       'drvCantDeliver': 'មិនអាចដឹកដល់',
       'drvCantDeliverTitle': 'ហេតុអ្វីមិនអាចដឹកដល់?',
       'drvFailNote': 'កំណត់សម្គាល់ (ស្រេចចិត្ត)',
-      'drvReportFail': 'រាយការណ៍ ហើយយកត្រឡប់ទៅហាង',
-      'drvReturningTitle': 'យកកញ្ចប់ត្រឡប់ទៅហាងវិញ',
-      'drvReturnedToShop': 'បានប្រគល់ទៅហាងវិញ',
+      'drvReportFail': 'រាយការណ៍ ហើយយកមក ROTEH',
+      'drvReturningTitle': 'យកកញ្ចប់ត្រឡប់មក ROTEH',
+      'drvReturnedToShop': 'បញ្ចប់ — យកកញ្ចប់មក ROTEH',
       'drvDeliveredAfterAll': 'អ្នកទទួលឆ្លើយហើយ — ដឹកដល់',
-      'drvReturnDone': 'បានប្រគល់កញ្ចប់ទៅហាងវិញ',
+      'drvReturnDone': 'បានប្រគល់កញ្ចប់ឲ្យ ROTEH',
       'pkPartnerServices': 'សេវាដៃគូ',
       'pkCreatePackage': 'បង្កើតកញ្ចប់',
       'pkCreatePackageSub': 'ROTEH មកយក និងដឹកជូន',
@@ -3344,7 +3486,6 @@ class AppLocalizations {
       'fare': 'តម្លៃ',
       'sendSOSQuestion': '🆘 ផ្ញើសញ្ញា SOS?',
       'sendSOS': 'ផ្ញើ SOS',
-      'sosFailed': 'ការផ្ញើ SOS បរាជ័យ',
       'driverPhoneNotAvailable': 'លេខទូរស័ព្ទអ្នកបើកបរមិនទាន់មានទេ',
       'cannotDialPrefix': 'មិនអាចហៅលេខ',
       'onThisDevice': 'នៅលើឧបករណ៍នេះ',
@@ -3362,7 +3503,6 @@ class AppLocalizations {
       'noBusinessAccount': 'គ្មានគណនីអាជីវកម្មទេ',
       'registerOrJoinBusiness': 'ចុះឈ្មោះក្រុមហ៊ុនរបស់អ្នក ឬចូលរួមគណនីអាជីវកម្មដែលមានស្រាប់',
       'enterInviteCode': 'បញ្ចូលកូដអញ្ជើញដែលអ្នកគ្រប់គ្រងក្រុមហ៊ុនរបស់អ្នកបានផ្ដល់ឲ្យ',
-      'fillSampleData': 'បំពេញទិន្នន័យគំរូ',
       'leaveBusinessQuestion': 'ចាកចេញពីអាជីវកម្ម?',
       'loseBusinessAccess': 'អ្នកនឹងលែងអាចប្រើមុខងារអាជីវកម្ម',
       'leave': 'ចាកចេញ',
@@ -3539,7 +3679,6 @@ class AppLocalizations {
       'referralCodeOptional': 'លេខកូដណែនាំ (មិនតម្រូវ)',
       'alreadyHaveAccount': 'មានគណនីរួចហើយមែនទេ? ',
       'signIn': 'ចូលគណនី',
-      'demoAccounts': 'គណនីសាកល្បង',
       'sendOtp': 'ផ្ញើ OTP',
       'verifyAndSignIn': 'ផ្ទៀងផ្ទាត់ & ចូលគណនី',
       'resendOtp': 'ផ្ញើ OTP ម្តងទៀត',
@@ -3637,7 +3776,6 @@ class AppLocalizations {
       'viewAll': 'បង្ហាញទាំងអស់',
       'waitingForAdminApproval': 'សូមរងចាំការអនុម័ត…',
       // ── passenger_home screen ──
-      'n128Trips': '(128 ដំណើរ)',
       // ── delivery_tracking_screen screen ──
       'areYouSureYouWant': 'អ្នកពិតជាចង់លុបចោលការដឹកនេះ?',
       'cancelOrder': 'លុបចោលការដឹក',
@@ -3663,7 +3801,6 @@ class AppLocalizations {
       'trackingLinkDeactivated': 'លឹងត្រូវបានបិទ',
       'viewSummary': 'បង្ហាញព័ត៌មានសង្ខេប',
       // ── trip_tracking_screen screen ──
-      'anSosAlertWillBe': 'សារព្រមាន SOS នឹងត្រូវបញ្ជូនទៅកាន់លេខទំនាក់ទំនងភ្លាមៗ.',
       'call': 'ខល',
       'destination': 'ទីតាំងទៅដល់',
       'locatingYourDriver': 'កំពុងទាញយកទីតាំងអ្នកបើកបរ…',
@@ -3782,7 +3919,6 @@ class AppLocalizations {
       'wrongPickupLocation': 'ខុសទីតាំងត្រូវទៅទទួល',
       'yourDriverIsOnThe': 'អ្នកបើកបរកំពុងនៅតាមផ្លូវ',
       'yourDriverIsOnThe2': 'អ្នកបើកបរកំពុងនៅតាមផ្លូវទៅទទួលអ្នក',
-      'sosAlertSent': '🆘 បានផ្ញើសារអាសន្ន SOS រួចរាល់',
       'youReAlmostAtYour': '🔔 ជិតដល់គោលដៅហើយ',
       // ── ride_booking messages ──
       'abaPay': 'អេប៊ីអេ',
@@ -3853,10 +3989,6 @@ class AppLocalizations {
       'sun': 'ថ្ងៃអាទិត្យ',
       // ── Driver home screen ──
       'stairsCarry': ' លើកតាមជណ្តើរ',
-      'n1204Trips': ' · 1,204 ដំណើរ',
-      'n1204Trips2': '(1,204 ដំណើរ)',
-      'n3Of5PeakHour': '3 ក្នុងចំណោម 5 ដំណើរ ក្នុង ម៉ោងស្ទះ បានបញ្ចប់ជាស្ថាពរក្នុងថ្ងៃនេះ',
-      'n4Consecutive5StarRatings': 'ទទួលបានផ្តាយ ៥ ចំនួន 4 ដងបន្តគ្នា!',
       'n5StarStreak': 'ទទួលផ្កាយ ៥ ឈ្នះដាច់ 🔥',
       'accountHolderName': 'ឈ្មោះម្ចាស់គណនី',
       'accountNumber': 'លេខគណនី',
@@ -4082,16 +4214,18 @@ class AppLocalizations {
       'callNow': 'ខល ឥលូវ',
       'completeTrip': 'ការធ្វើដំណើរ បញ្ចប់',
       'emergencySos': 'បន្ទាន់ SOS',
+      'sosCallPrompt': 'ហៅទៅសេវាសង្គ្រោះបន្ទាន់ឥឡូវនេះ ហើយប្រាប់ទីតាំងរបស់អ្នក។',
+      'sosPolice': 'នគរបាល',
+      'sosAmbulance': 'រថយន្តសង្គ្រោះ',
+      'sosDialManually': 'មិនអាចបើកកម្មវិធីទូរស័ព្ទបានទេ សូមចុចលេខ {n}',
       'enable': 'បើក',
       'enterFinalFare': 'បញ្ចូលតម្លៃចុងក្រោយ',
       'locationPermissionDeniedLiveTracking': 'ទីតាំង មុខងារមិនអនុញ្ញាត — តាមដានផ្ទាល់ ',
       'sos': 'SOS',
       'sendSos': 'ផ្ញើ SOS',
       'thisTripHadNoDestination': 'ការធ្វើដំណើរនេះមិនបានកំណត់គោលដៅទៅ — នេះជាសង្ខេបការគណនា',
-      'thisWillAlertEmergencyServices': 'អាចនាំឱ្យមានការបញ្ជូនសេវាបន្ទាន់ ហើយក្រុមការងារ រទេះអេប នឹងទទួលបានការជូនដំណឹងពីទីតាំងរបស់អ្នក',
       'tripCompleted2': 'ការធ្វើដំណើរបានបញ្ចប់ជោគជ័យ',
       'kmH': 'គីឡូម៉ែត្រ/ម៉ោង',
-      'sosSentHelpIsOn': '🚨 SOS បានបញ្ជូន! ជំនួយកំពុងនៅតាមផ្លូវ',
       // ── Driver active trip screen ──
       'passengerNumberPrefix': 'អ្នកដំណើរ #',
       'noDestinationAskPassenger': 'មិនមានកំណត់គោលដៅទៅ — អាចសួរអ្នកដំណើរផ្ទាល់',
@@ -4484,7 +4618,6 @@ class AppLocalizations {
       'safetyCenterTitle': 'មជ្ឈមណ្ឌលសុវត្ថិភាព',
       'emergencySosLabel': 'SOS បន្ទាន់',
       'holdToActivate': 'សង្កត់រយៈពេល ១ វិនាទីដើម្បីធ្វើឲ្យសកម្ម',
-      'fakeCallLabel': 'ការហៅក្លែងក្លាយ',
       'stopSharingLabel': 'បញ្ឈប់ការចែករំលែក',
       'reportLabel': 'រាយការណ៍',
       'emergencyContactsTitle': 'ទំនាក់ទំនងបន្ទាន់',
@@ -4493,14 +4626,11 @@ class AppLocalizations {
       'emergencyPhoneNumbers': 'បន្ទាន់៖ ១១៧ / ១១៩',
       'reportIncidentLabel': 'រាយការណ៍ឧប្បត្តិហេតុ',
       'safetyGuidelinesLabel': 'គោលការណ៍ណែនាំសុវត្ថិភាព',
-      'sosSentToPrefix': '🆘 SOS ត្រូវបានផ្ញើទៅកាន់',
       'contactsSuffix': 'ទំនាក់ទំនង',
       'noActiveRideToShare': 'គ្មានការធ្វើដំណើរសកម្មដើម្បីចែករំលែកទេ',
       'sharingStopped': 'បានបញ្ឈប់ការចែករំលែក',
       'tripLinkSharedTitle': 'តំណភ្ជាប់ការធ្វើដំណើរត្រូវបានចែករំលែក',
       'shareLinkTrackDesc': 'ចែករំលែកតំណភ្ជាប់នេះ ដើម្បីឲ្យអ្នកដទៃអាចតាមដានការធ្វើដំណើររបស់អ្នកតាមពេលវេលាជាក់ស្តែង',
-      'sosWillBeSentNoContacts': 'សារ SOS នឹងត្រូវបានផ្ញើភ្លាមៗ មិនទាន់មានទំនាក់ទំនងបន្ទាន់ត្រូវបានបន្ថែមទេ',
-      'sosWillBeSentToContactsPrefix': 'SOS នឹងត្រូវបានផ្ញើទៅកាន់',
       'emergencyContactsImmediatelySuffix': 'ទំនាក់ទំនងបន្ទាន់ភ្លាមៗ',
       'harassmentTag': 'ការបំពាន',
       'unsafeDrivingTitleTag': 'បើកបរគ្មានសុវត្ថិភាព',
@@ -4520,17 +4650,7 @@ class AppLocalizations {
       'removeContactQuestion': 'លុបទំនាក់ទំនងឬ?',
       'willBeRemovedFromContactsSuffix': 'នឹងត្រូវបានលុបចេញពីទំនាក់ទំនងបន្ទាន់របស់អ្នក',
       'contactRemoved': 'ទំនាក់ទំនងត្រូវបានលុប',
-      'sosTagLabel': 'SOS',
       'tripShareTagLabel': 'ចែករំលែកការធ្វើដំណើរ',
-      'fakeCallChooseDelayTitle': 'ការហៅក្លែងក្លាយ — ជ្រើសរើសពេលរង់ចាំ',
-      'phoneWillRingDesc': 'ទូរស័ព្ទរបស់អ្នកនឹងរោទ៍បន្ទាប់ពីពេលរង់ចាំដែលបានជ្រើសរើស',
-      'nowSecLabel': 'ឥលូវនេះ (៥ វិនាទី)',
-      'inSecLabel10': 'ក្នុងរយៈពេល ១០ វិនាទី',
-      'inSecLabel30': 'ក្នុងរយៈពេល ៣០ វិនាទី',
-      'inMinLabel1': 'ក្នុងរយៈពេល ១ នាទី',
-      'incomingCallEllipsis': 'ការហៅចូល…',
-      'fakeCallInPrefix': 'ការហៅក្លែងក្លាយក្នុងរយៈពេល',
-      'secondsSuffix': 'វិនាទី…',
       // ── saved_places_screen ──
       'deletePlaceQuestion': 'លុបទីតាំងនេះឬ?',
       'removePlacePrefix': 'លុប',
@@ -4563,8 +4683,6 @@ class AppLocalizations {
       'rideCancelledPeriod': 'ការធ្វើដំណើរត្រូវបានលុបចោល',
       'noUpcomingRides': 'គ្មានការធ្វើដំណើរនាពេលខាងមុខទេ',
       'scheduleRideToSeeHere': 'កំណត់ពេលការធ្វើដំណើរដើម្បីមើលវានៅទីនេះ',
-      'modifyComingSoon': 'ការកែប្រែនឹងមកដល់ឆាប់ៗនេះ',
-      'modifyBtn': 'កែប្រែ',
       'jan': 'មករា', 'feb': 'កុម្ភៈ', 'mar': 'មីនា', 'apr': 'មេសា',
       'may': 'ឧសភា', 'jun': 'មិថុនា', 'jul': 'កក្កដា', 'aug': 'សីហា',
       'sep': 'កញ្ញា', 'oct': 'តុលា', 'nov': 'វិច្ឆិកា', 'dec': 'ធ្នូ',
@@ -5047,7 +5165,6 @@ class AppLocalizations {
       'trDidntReceiveCode': '没有收到验证码？',
       'trResendInSeconds': '{n} 秒后重新发送',
       'trNoTasksNow': '目前没有{label}任务',
-      'trSosFailedCall': 'SOS 发送失败。请直接拨打紧急服务电话。',
       'trNoDestinationMeteredFare': '此行程未设置目的地——请输入计价车费以完成行程。',
       'trCouldntAutoCalc': '无法自动计算建议车费：',
       'trFromKmTravelled': '基于 {km} 公里',
@@ -5240,7 +5357,6 @@ class AppLocalizations {
       'trUpTo6Pax': '最多 6 人',
       'trDriverArrivingPickup': '{name} 即将到达您的上车点。',
       'trDriverWaitingAt': '{name} 正在 {place} 等候',
-      'trSosSentToContacts': '🆘 已向 {n} 位联系人发送 SOS',
       'trChatWithSupport': '联系客服',
       'trPaidBySender': '寄件人付款',
       'trPaidByRecipient': '收件人付款',
@@ -5321,6 +5437,91 @@ class AppLocalizations {
       'trCouldNotCompleteTrip': '无法完成行程——请检查网络后重试。',
       'trSurchargesLine': '附加费与最低车费',
       'trMeterSoFar': '目前里程',
+      'drvScanCollectOffice': '在办公室扫描取件',
+      'drvScanAtOffice': '在 ROTEH 办公室扫描',
+      'drvBringToOfficeMsg': '将包裹送到 ROTEH 办公室',
+      'drvReceivedAtOffice': '办公室已收到包裹——谢谢！',
+      'drvHeadToOffice': '前往 ROTEH 办公室',
+      'drvAtOfficeCollect': '在办公室——取包裹',
+      'drvAtOffice': '已交办公室',
+      'drvCollectAtOffice': '到办公室取件',
+      'drvBringToOffice': '送到办公室',
+      'stfOutForDelivery': '{code} 已出发配送',
+      'stfAtOfficeMsg': '办公室已收到 {code}',
+      'pkStatusAtOffice': '在 ROTEH 办公室',
+      'pkDeliveryCode': '配送码',
+      'pkCopyCode': '复制代码',
+      'pkCodeCopied': '已复制代码',
+      'pkPrintInvoice': '打印面单（80 mm）',
+      'stfActive': '在岗',
+      'stfNewPackages': '新包裹',
+      'stfOnTheWay': '配送中',
+      'stfCompleted': '已完成',
+      'stfCashToday': '今日现金',
+      'stfBalance': '账户余额',
+      'stfQuickActions': '快捷功能',
+      'stfManagePackages': '管理包裹',
+      'stfWithdraw': '提现',
+      'stfScanQr': '扫描二维码',
+      'stfTodayStats': '今日统计',
+      'stfReceived': '已接收',
+      'stfUnsuccessful': '未成功',
+      'stfWorkHours': '工作时长',
+      'stfSuccessRate': '成功率',
+      'stfOtherServices': '其他服务',
+      'stfMapRoute': '地图与路线',
+      'stfFuel': '燃油',
+      'stfReports': '报表',
+      'stfRating': '评分',
+      'stfHelp': '帮助与支持',
+      'stfSettings': '设置',
+      'stfRecent': '最近包裹',
+      'stfNoRecent': '今天还没有完成的包裹。',
+      'stfNavHome': '首页',
+      'stfNavPackages': '包裹',
+      'stfNavScan': '接收任务',
+      'stfNavWallet': '钱包',
+      'stfNavAccount': '账户',
+      'stfPickedUp': '已取件 {code}',
+      'stfDeliveredMsg': '已送达 {code}',
+      'stfScanNext': '继续扫描',
+      'stfNoActive': '当前没有需要配送的包裹。',
+      'stfRatingTitle': '您的评分',
+      'pkStatusAtRoteh': '在 ROTEH',
+      'pkAtRotehSub': 'ROTEH 将在每日结算时退还给您的店铺。',
+      'drvAtRoteh': '已交回 ROTEH',
+      'drvMyPackages': '我的包裹',
+      'drvToPickUp': '待取件',
+      'drvOnTheWay': '配送中',
+      'drvNoPackagesAssigned': '暂无分配的包裹。ROTEH 会在这里为您分配包裹。',
+      'drvFinishedToday': '今日已完成',
+      'pkClosedWithRoteh': '已与 ROTEH 结算',
+      'drvScanPickup': '扫描包裹取件',
+      'drvScanDeliver': '扫描包裹交付',
+      'drvScanHint': '将相机对准包裹上的二维码',
+      'drvTypeCode': '手动输入代码',
+      'drvTorch': '手电筒',
+      'drvCameraError': '无法打开相机。',
+      'drvWrongPackage': '此二维码属于另一个包裹。',
+      'drvVerifyPayment': '核对已收款项',
+      'drvCollectCod': '向收件人收取 {amount}（代收）',
+      'drvNoCodToCollect': '无代收——无需收款',
+      'drvCash': '现金',
+      'drvRiel': '瑞尔',
+      'drvDollar': '美元',
+      'drvPaidByBank': '银行转账',
+      'drvBankRef': '银行参考号（可选）',
+      'drvTotalReceived': '收款合计',
+      'drvDifferenceNote': '金额为何不同？',
+      'drvChooseBank': '请选择收件人付款的银行。',
+      'drvNoteRequired': '金额与代收不符——请填写备注。',
+      'drvVerifyAndComplete': '核对并完成',
+      'drvStaffTitle': 'ROTEH 员工 · 伙伴包裹',
+      'drvStaffSub': '按工资计酬——您只接收伙伴包裹。请将收取的现金全部交给 ROTEH。',
+      'drvTodayDelivered': '今日已送达',
+      'drvToReturn': '需带回 ROTEH',
+      'drvCashToHandOver': '需上交现金',
+      'drvMonthlySalary': '月薪',
       'pkFeeChargedToYou': 'ROTEH 向您收取运费。收件人只支付货款（代收）；ROTEH 支付给您 代收款 − 运费。无代收时，您向 ROTEH 支付运费。',
       'pkPayFromCod': '从代收款扣除 / 按每日对账单支付',
       'drvCollectFromReceiver': '向收件人收取',
@@ -5364,7 +5565,7 @@ class AppLocalizations {
       'pkReasonWrongAddress': '地址错误',
       'pkReasonPostponed': '收件人要求改期',
       'pkReasonOther': '其他原因',
-      'pkReturningToShop': '司机正在将其送回您的店铺',
+      'pkReturningToShop': '司机正在将其带回 ROTEH',
       'pkReports': '报表',
       'pkReportsSub': '日报、周报、月报',
       'pkDay': '日',
@@ -5388,11 +5589,11 @@ class AppLocalizations {
       'drvCantDeliver': '无法送达',
       'drvCantDeliverTitle': '为什么无法送达？',
       'drvFailNote': '备注（可选）',
-      'drvReportFail': '上报并退回店铺',
-      'drvReturningTitle': '将包裹送回店铺',
-      'drvReturnedToShop': '已送回店铺',
+      'drvReportFail': '上报并带回 ROTEH',
+      'drvReturningTitle': '将包裹带回 ROTEH',
+      'drvReturnedToShop': '完成——将包裹带回 ROTEH',
       'drvDeliveredAfterAll': '已联系上收件人——标记送达',
-      'drvReturnDone': '包裹已送回店铺',
+      'drvReturnDone': '包裹已交回 ROTEH',
       'pkPartnerServices': '伙伴服务',
       'pkCreatePackage': '创建包裹',
       'pkCreatePackageSub': 'ROTEH 上门取件配送',
@@ -5718,7 +5919,6 @@ class AppLocalizations {
       'fare': '车费',
       'sendSOSQuestion': '🆘 发送求救信号？',
       'sendSOS': '发送求救信号',
-      'sosFailed': '求救信号发送失败',
       'driverPhoneNotAvailable': '司机电话暂时不可用。',
       'cannotDialPrefix': '无法拨打',
       'onThisDevice': '此设备不支持拨号。',
@@ -5736,7 +5936,6 @@ class AppLocalizations {
       'noBusinessAccount': '暂无企业账户',
       'registerOrJoinBusiness': '注册您的公司或加入现有企业账户。',
       'enterInviteCode': '输入公司管理员提供给您的邀请码。',
-      'fillSampleData': '填充示例数据',
       'leaveBusinessQuestion': '退出企业账户？',
       'loseBusinessAccess': '您将无法再使用企业功能。',
       'leave': '退出',
@@ -5913,7 +6112,6 @@ class AppLocalizations {
       'referralCodeOptional': '推荐码 (可选)',
       'alreadyHaveAccount': '已有账户? ',
       'signIn': '登录',
-      'demoAccounts': '演示账户',
       'sendOtp': '发送验证码',
       'verifyAndSignIn': '验证并登录',
       'resendOtp': '重新发送验证码',
@@ -6010,7 +6208,6 @@ class AppLocalizations {
       'viewAll': '查看全部',
       'waitingForAdminApproval': '等待管理员批准…',
       // ── passenger_home screen ──
-      'n128Trips': '(128 次行程)',
       // ── delivery_tracking_screen screen ──
       'areYouSureYouWant': '您确定要取消此配送吗?',
       'cancelOrder': '取消订单',
@@ -6036,7 +6233,6 @@ class AppLocalizations {
       'trackingLinkDeactivated': '追踪链接已停用',
       'viewSummary': '查看摘要',
       // ── trip_tracking_screen screen ──
-      'anSosAlertWillBe': 'SOS 警报将立即发送给您所有的紧急联系人.',
       'call': '呼叫',
       'destination': '目的地',
       'locatingYourDriver': '正在定位您的司机…',
@@ -6155,7 +6351,6 @@ class AppLocalizations {
       'wrongPickupLocation': '上车地点错误',
       'yourDriverIsOnThe': '您的司机正在路上',
       'yourDriverIsOnThe2': '您的司机正在来接您的路上',
-      'sosAlertSent': '🆘 SOS 警报已发送',
       'youReAlmostAtYour': '🔔 您即将到达目的地',
       // ── ride_booking messages ──
       'abaPay': 'ABA Pay',
@@ -6226,10 +6421,6 @@ class AppLocalizations {
       'sun': '周日',
       // ── Driver home screen ──
       'stairsCarry': ' 楼梯搬运',
-      'n1204Trips': ' · 1,204 次行程',
-      'n1204Trips2': '(1,204 次行程)',
-      'n3Of5PeakHour': '今日已完成 5 次高峰时段行程中的 3 次',
-      'n4Consecutive5StarRatings': '连续 4 次 5 星评分！',
       'n5StarStreak': '5 星连胜 🔥',
       'accountHolderName': '账户持有人姓名',
       'accountNumber': '账号',
@@ -6455,16 +6646,18 @@ class AppLocalizations {
       'callNow': '立即呼叫',
       'completeTrip': '完成行程',
       'emergencySos': '紧急 SOS',
+      'sosCallPrompt': '立即拨打紧急服务电话，并告知您的位置。',
+      'sosPolice': '警察',
+      'sosAmbulance': '救护车',
+      'sosDialManually': '无法打开电话应用，请手动拨打 {n}。',
       'enable': '启用',
       'enterFinalFare': '输入最终车费',
       'locationPermissionDeniedLiveTracking': '位置权限被拒绝 — 实时追踪和车费 ',
       'sos': 'SOS',
       'sendSos': '发送SOS',
       'thisTripHadNoDestination': '此行程未设置目的地— 以下是计算出的摘要。',
-      'thisWillAlertEmergencyServices': '这将提醒紧急服务并通知 AutoRide 运营团队您的位置。',
       'tripCompleted2': '行程已完成',
       'kmH': '公里/小时',
-      'sosSentHelpIsOn': '🚨 SOS 已发送！救援正在路上。',
       // ── Driver active trip screen ──
       'passengerNumberPrefix': '乘客 #',
       'noDestinationAskPassenger': '无目的地— 询问乘客',
@@ -6859,7 +7052,6 @@ class AppLocalizations {
       'safetyCenterTitle': '安全中心',
       'emergencySosLabel': '紧急SOS',
       'holdToActivate': '长按1秒以激活',
-      'fakeCallLabel': '虚拟来电',
       'stopSharingLabel': '停止分享',
       'reportLabel': '举报',
       'emergencyContactsTitle': '紧急联系人',
@@ -6868,14 +7060,11 @@ class AppLocalizations {
       'emergencyPhoneNumbers': '紧急电话：117 / 119',
       'reportIncidentLabel': '举报事件',
       'safetyGuidelinesLabel': '安全指南',
-      'sosSentToPrefix': '🆘 SOS已发送给',
       'contactsSuffix': '位联系人',
       'noActiveRideToShare': '没有正在进行的行程可分享',
       'sharingStopped': '已停止分享',
       'tripLinkSharedTitle': '行程链接已分享',
       'shareLinkTrackDesc': '分享此链接，让他人可以实时追踪您的行程。',
-      'sosWillBeSentNoContacts': 'SOS警报将立即发送。您尚未添加紧急联系人。',
-      'sosWillBeSentToContactsPrefix': 'SOS将立即发送给',
       'emergencyContactsImmediatelySuffix': '位紧急联系人',
       'harassmentTag': '骚扰',
       'unsafeDrivingTitleTag': '驾驶不安全',
@@ -6895,17 +7084,7 @@ class AppLocalizations {
       'removeContactQuestion': '移除联系人？',
       'willBeRemovedFromContactsSuffix': '将从您的紧急联系人中移除。',
       'contactRemoved': '联系人已移除',
-      'sosTagLabel': 'SOS',
       'tripShareTagLabel': '行程分享',
-      'fakeCallChooseDelayTitle': '虚拟来电 — 选择延迟时间',
-      'phoneWillRingDesc': '您的手机将在所选延迟后响起。',
-      'nowSecLabel': '立即 (5秒)',
-      'inSecLabel10': '10秒后',
-      'inSecLabel30': '30秒后',
-      'inMinLabel1': '1分钟后',
-      'incomingCallEllipsis': '来电中…',
-      'fakeCallInPrefix': '虚拟来电将在',
-      'secondsSuffix': '秒后…',
       // ── saved_places_screen ──
       'deletePlaceQuestion': '删除地点？',
       'removePlacePrefix': '移除',
@@ -6938,8 +7117,6 @@ class AppLocalizations {
       'rideCancelledPeriod': '行程已取消',
       'noUpcomingRides': '暂无即将到来的行程',
       'scheduleRideToSeeHere': '预约行程后将显示在此处',
-      'modifyComingSoon': '修改功能即将推出。',
-      'modifyBtn': '修改',
       'jan': '一月', 'feb': '二月', 'mar': '三月', 'apr': '四月',
       'may': '五月', 'jun': '六月', 'jul': '七月', 'aug': '八月',
       'sep': '九月', 'oct': '十月', 'nov': '十一月', 'dec': '十二月',
@@ -7422,7 +7599,6 @@ class AppLocalizations {
   String get trDidntReceiveCode => tr('trDidntReceiveCode');
   String trResendInSeconds(Object? n) => _fill('trResendInSeconds', {'n': n});
   String trNoTasksNow(Object? label) => _fill('trNoTasksNow', {'label': label});
-  String get trSosFailedCall => tr('trSosFailedCall');
   String get trNoDestinationMeteredFare => tr('trNoDestinationMeteredFare');
   String get trCouldntAutoCalc => tr('trCouldntAutoCalc');
   String trFromKmTravelled(Object? km) => _fill('trFromKmTravelled', {'km': km});
@@ -7615,7 +7791,6 @@ class AppLocalizations {
   String get trUpTo6Pax => tr('trUpTo6Pax');
   String trDriverArrivingPickup(Object? name) => _fill('trDriverArrivingPickup', {'name': name});
   String trDriverWaitingAt(Object? name, Object? place) => _fill('trDriverWaitingAt', {'name': name, 'place': place});
-  String trSosSentToContacts(Object? n) => _fill('trSosSentToContacts', {'n': n});
   String get trChatWithSupport => tr('trChatWithSupport');
   String get trPaidBySender => tr('trPaidBySender');
   String get trPaidByRecipient => tr('trPaidByRecipient');
@@ -7696,6 +7871,91 @@ class AppLocalizations {
   String get trCouldNotCompleteTrip => tr('trCouldNotCompleteTrip');
   String get trSurchargesLine => tr('trSurchargesLine');
   String get trMeterSoFar => tr('trMeterSoFar');
+  String get drvScanCollectOffice => tr('drvScanCollectOffice');
+  String get drvScanAtOffice => tr('drvScanAtOffice');
+  String get drvBringToOfficeMsg => tr('drvBringToOfficeMsg');
+  String get drvReceivedAtOffice => tr('drvReceivedAtOffice');
+  String get drvHeadToOffice => tr('drvHeadToOffice');
+  String get drvAtOfficeCollect => tr('drvAtOfficeCollect');
+  String get drvAtOffice => tr('drvAtOffice');
+  String get drvCollectAtOffice => tr('drvCollectAtOffice');
+  String get drvBringToOffice => tr('drvBringToOffice');
+  String stfOutForDelivery(String code) => _fill('stfOutForDelivery', {'code': code});
+  String stfAtOfficeMsg(String code) => _fill('stfAtOfficeMsg', {'code': code});
+  String get pkStatusAtOffice => tr('pkStatusAtOffice');
+  String get pkDeliveryCode => tr('pkDeliveryCode');
+  String get pkCopyCode => tr('pkCopyCode');
+  String get pkCodeCopied => tr('pkCodeCopied');
+  String get pkPrintInvoice => tr('pkPrintInvoice');
+  String get stfActive => tr('stfActive');
+  String get stfNewPackages => tr('stfNewPackages');
+  String get stfOnTheWay => tr('stfOnTheWay');
+  String get stfCompleted => tr('stfCompleted');
+  String get stfCashToday => tr('stfCashToday');
+  String get stfBalance => tr('stfBalance');
+  String get stfQuickActions => tr('stfQuickActions');
+  String get stfManagePackages => tr('stfManagePackages');
+  String get stfWithdraw => tr('stfWithdraw');
+  String get stfScanQr => tr('stfScanQr');
+  String get stfTodayStats => tr('stfTodayStats');
+  String get stfReceived => tr('stfReceived');
+  String get stfUnsuccessful => tr('stfUnsuccessful');
+  String get stfWorkHours => tr('stfWorkHours');
+  String get stfSuccessRate => tr('stfSuccessRate');
+  String get stfOtherServices => tr('stfOtherServices');
+  String get stfMapRoute => tr('stfMapRoute');
+  String get stfFuel => tr('stfFuel');
+  String get stfReports => tr('stfReports');
+  String get stfRating => tr('stfRating');
+  String get stfHelp => tr('stfHelp');
+  String get stfSettings => tr('stfSettings');
+  String get stfRecent => tr('stfRecent');
+  String get stfNoRecent => tr('stfNoRecent');
+  String get stfNavHome => tr('stfNavHome');
+  String get stfNavPackages => tr('stfNavPackages');
+  String get stfNavScan => tr('stfNavScan');
+  String get stfNavWallet => tr('stfNavWallet');
+  String get stfNavAccount => tr('stfNavAccount');
+  String stfPickedUp(String code) => _fill('stfPickedUp', {'code': code});
+  String stfDeliveredMsg(String code) => _fill('stfDeliveredMsg', {'code': code});
+  String get stfScanNext => tr('stfScanNext');
+  String get stfNoActive => tr('stfNoActive');
+  String get stfRatingTitle => tr('stfRatingTitle');
+  String get pkStatusAtRoteh => tr('pkStatusAtRoteh');
+  String get pkAtRotehSub => tr('pkAtRotehSub');
+  String get drvAtRoteh => tr('drvAtRoteh');
+  String get drvMyPackages => tr('drvMyPackages');
+  String get drvToPickUp => tr('drvToPickUp');
+  String get drvOnTheWay => tr('drvOnTheWay');
+  String get drvNoPackagesAssigned => tr('drvNoPackagesAssigned');
+  String get drvFinishedToday => tr('drvFinishedToday');
+  String get pkClosedWithRoteh => tr('pkClosedWithRoteh');
+  String get drvScanPickup => tr('drvScanPickup');
+  String get drvScanDeliver => tr('drvScanDeliver');
+  String get drvScanHint => tr('drvScanHint');
+  String get drvTypeCode => tr('drvTypeCode');
+  String get drvTorch => tr('drvTorch');
+  String get drvCameraError => tr('drvCameraError');
+  String get drvWrongPackage => tr('drvWrongPackage');
+  String get drvVerifyPayment => tr('drvVerifyPayment');
+  String drvCollectCod(String amount) => _fill('drvCollectCod', {'amount': amount});
+  String get drvNoCodToCollect => tr('drvNoCodToCollect');
+  String get drvCash => tr('drvCash');
+  String get drvRiel => tr('drvRiel');
+  String get drvDollar => tr('drvDollar');
+  String get drvPaidByBank => tr('drvPaidByBank');
+  String get drvBankRef => tr('drvBankRef');
+  String get drvTotalReceived => tr('drvTotalReceived');
+  String get drvDifferenceNote => tr('drvDifferenceNote');
+  String get drvChooseBank => tr('drvChooseBank');
+  String get drvNoteRequired => tr('drvNoteRequired');
+  String get drvVerifyAndComplete => tr('drvVerifyAndComplete');
+  String get drvStaffTitle => tr('drvStaffTitle');
+  String get drvStaffSub => tr('drvStaffSub');
+  String get drvTodayDelivered => tr('drvTodayDelivered');
+  String get drvToReturn => tr('drvToReturn');
+  String get drvCashToHandOver => tr('drvCashToHandOver');
+  String get drvMonthlySalary => tr('drvMonthlySalary');
   String get pkFeeChargedToYou => tr('pkFeeChargedToYou');
   String get pkPayFromCod => tr('pkPayFromCod');
   String get drvCollectFromReceiver => tr('drvCollectFromReceiver');
@@ -8118,7 +8378,6 @@ class AppLocalizations {
   String get fare => tr('fare');
   String get sendSOSQuestion => tr('sendSOSQuestion');
   String get sendSOS => tr('sendSOS');
-  String get sosFailed => tr('sosFailed');
   String get driverPhoneNotAvailable => tr('driverPhoneNotAvailable');
   String get cannotDialPrefix => tr('cannotDialPrefix');
   String get onThisDevice => tr('onThisDevice');
@@ -8136,7 +8395,6 @@ class AppLocalizations {
   String get noBusinessAccount => tr('noBusinessAccount');
   String get registerOrJoinBusiness => tr('registerOrJoinBusiness');
   String get enterInviteCode => tr('enterInviteCode');
-  String get fillSampleData => tr('fillSampleData');
   String get leaveBusinessQuestion => tr('leaveBusinessQuestion');
   String get loseBusinessAccess => tr('loseBusinessAccess');
   String get leave => tr('leave');
@@ -8313,7 +8571,6 @@ class AppLocalizations {
   String get referralCodeOptional => tr('referralCodeOptional');
   String get alreadyHaveAccount => tr('alreadyHaveAccount');
   String get signIn => tr('signIn');
-  String get demoAccounts => tr('demoAccounts');
   String get sendOtp => tr('sendOtp');
   String get verifyAndSignIn => tr('verifyAndSignIn');
   String get resendOtp => tr('resendOtp');
@@ -8411,7 +8668,6 @@ class AppLocalizations {
   String get viewAll => tr('viewAll');
   String get waitingForAdminApproval => tr('waitingForAdminApproval');
   // ── passenger_home screen ──
-  String get n128Trips => tr('n128Trips');
   // ── delivery_tracking_screen screen ──
   String get areYouSureYouWant => tr('areYouSureYouWant');
   String get cancelOrder => tr('cancelOrder');
@@ -8437,7 +8693,6 @@ class AppLocalizations {
   String get trackingLinkDeactivated => tr('trackingLinkDeactivated');
   String get viewSummary => tr('viewSummary');
   // ── trip_tracking_screen screen ──
-  String get anSosAlertWillBe => tr('anSosAlertWillBe');
   String get call => tr('call');
   String get destination => tr('destination');
   String get locatingYourDriver => tr('locatingYourDriver');
@@ -8556,7 +8811,6 @@ class AppLocalizations {
   String get wrongPickupLocation => tr('wrongPickupLocation');
   String get yourDriverIsOnThe => tr('yourDriverIsOnThe');
   String get yourDriverIsOnThe2 => tr('yourDriverIsOnThe2');
-  String get sosAlertSent => tr('sosAlertSent');
   String get youReAlmostAtYour => tr('youReAlmostAtYour');
   // ── ride_booking messages ──
   String get abaPay => tr('abaPay');
@@ -8627,10 +8881,6 @@ class AppLocalizations {
   String get sun => tr('sun');
   // ── Driver home screen ──
   String get stairsCarry => tr('stairsCarry');
-  String get n1204Trips => tr('n1204Trips');
-  String get n1204Trips2 => tr('n1204Trips2');
-  String get n3Of5PeakHour => tr('n3Of5PeakHour');
-  String get n4Consecutive5StarRatings => tr('n4Consecutive5StarRatings');
   String get n5StarStreak => tr('n5StarStreak');
   String get accountHolderName => tr('accountHolderName');
   String get accountNumber => tr('accountNumber');
@@ -8856,16 +9106,18 @@ class AppLocalizations {
   String get callNow => tr('callNow');
   String get completeTrip => tr('completeTrip');
   String get emergencySos => tr('emergencySos');
+  String get sosCallPrompt => tr('sosCallPrompt');
+  String get sosPolice => tr('sosPolice');
+  String get sosAmbulance => tr('sosAmbulance');
+  String sosDialManually(String n) => _fill('sosDialManually', {'n': n});
   String get enable => tr('enable');
   String get enterFinalFare => tr('enterFinalFare');
   String get locationPermissionDeniedLiveTracking => tr('locationPermissionDeniedLiveTracking');
   String get sos => tr('sos');
   String get sendSos => tr('sendSos');
   String get thisTripHadNoDestination => tr('thisTripHadNoDestination');
-  String get thisWillAlertEmergencyServices => tr('thisWillAlertEmergencyServices');
   String get tripCompleted2 => tr('tripCompleted2');
   String get kmH => tr('kmH');
-  String get sosSentHelpIsOn => tr('sosSentHelpIsOn');
   // ── Driver active trip screen ──
   String get passengerNumberPrefix => tr('passengerNumberPrefix');
   String get noDestinationAskPassenger => tr('noDestinationAskPassenger');
@@ -9259,7 +9511,6 @@ class AppLocalizations {
   String get safetyCenterTitle => tr('safetyCenterTitle');
   String get emergencySosLabel => tr('emergencySosLabel');
   String get holdToActivate => tr('holdToActivate');
-  String get fakeCallLabel => tr('fakeCallLabel');
   String get stopSharingLabel => tr('stopSharingLabel');
   String get reportLabel => tr('reportLabel');
   String get emergencyContactsTitle => tr('emergencyContactsTitle');
@@ -9268,14 +9519,11 @@ class AppLocalizations {
   String get emergencyPhoneNumbers => tr('emergencyPhoneNumbers');
   String get reportIncidentLabel => tr('reportIncidentLabel');
   String get safetyGuidelinesLabel => tr('safetyGuidelinesLabel');
-  String get sosSentToPrefix => tr('sosSentToPrefix');
   String get contactsSuffix => tr('contactsSuffix');
   String get noActiveRideToShare => tr('noActiveRideToShare');
   String get sharingStopped => tr('sharingStopped');
   String get tripLinkSharedTitle => tr('tripLinkSharedTitle');
   String get shareLinkTrackDesc => tr('shareLinkTrackDesc');
-  String get sosWillBeSentNoContacts => tr('sosWillBeSentNoContacts');
-  String get sosWillBeSentToContactsPrefix => tr('sosWillBeSentToContactsPrefix');
   String get emergencyContactsImmediatelySuffix => tr('emergencyContactsImmediatelySuffix');
   String get harassmentTag => tr('harassmentTag');
   String get unsafeDrivingTitleTag => tr('unsafeDrivingTitleTag');
@@ -9295,17 +9543,7 @@ class AppLocalizations {
   String get removeContactQuestion => tr('removeContactQuestion');
   String get willBeRemovedFromContactsSuffix => tr('willBeRemovedFromContactsSuffix');
   String get contactRemoved => tr('contactRemoved');
-  String get sosTagLabel => tr('sosTagLabel');
   String get tripShareTagLabel => tr('tripShareTagLabel');
-  String get fakeCallChooseDelayTitle => tr('fakeCallChooseDelayTitle');
-  String get phoneWillRingDesc => tr('phoneWillRingDesc');
-  String get nowSecLabel => tr('nowSecLabel');
-  String get inSecLabel10 => tr('inSecLabel10');
-  String get inSecLabel30 => tr('inSecLabel30');
-  String get inMinLabel1 => tr('inMinLabel1');
-  String get incomingCallEllipsis => tr('incomingCallEllipsis');
-  String get fakeCallInPrefix => tr('fakeCallInPrefix');
-  String get secondsSuffix => tr('secondsSuffix');
   // ── saved_places_screen ──
   String get deletePlaceQuestion => tr('deletePlaceQuestion');
   String get removePlacePrefix => tr('removePlacePrefix');
@@ -9338,8 +9576,6 @@ class AppLocalizations {
   String get rideCancelledPeriod => tr('rideCancelledPeriod');
   String get noUpcomingRides => tr('noUpcomingRides');
   String get scheduleRideToSeeHere => tr('scheduleRideToSeeHere');
-  String get modifyComingSoon => tr('modifyComingSoon');
-  String get modifyBtn => tr('modifyBtn');
   String get jan => tr('jan');
   String get feb => tr('feb');
   String get mar => tr('mar');

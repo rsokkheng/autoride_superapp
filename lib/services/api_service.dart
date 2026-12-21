@@ -35,12 +35,13 @@ import '../l10n/l10n.dart';
 
 class ApiService {
   static String get _baseUrl =>
-      (dotenv.env['BASE_URL'] ?? 'http://192.168.1.9:8000/api/v1')
+      (dotenv.env['BASE_URL'] ?? 'https://roteh-api.auto-supperapp.com/api/v1')
           .replaceAll(RegExp(r'/+$'), '');
 
   static const String _keyToken        = 'access_token';
   static const String _keyRefreshToken = 'refresh_token';
   static const String _keyRole         = 'user_role';
+  static const String _keyDriverType   = 'user_driver_type';
   static const String _keyName         = 'user_name';
   static const String _keyEmail        = 'user_email';
   static const String _keyPhone        = 'user_phone';
@@ -529,7 +530,11 @@ class ApiService {
       // { "data": { "user": {...} } } — unwrap 'data' first, then 'user'.
       final data    = (body['data'] as Map<String, dynamic>?) ?? body;
       final userJson = data['user'] ?? data;
-      return UserModel.fromJson(userJson as Map<String, dynamic>);
+      final me = UserModel.fromJson(userJson as Map<String, dynamic>);
+      if (me.isDriver) {
+        (await SharedPreferences.getInstance()).setString(_keyDriverType, me.driverType ?? '');
+      }
+      return me;
     }
 
     final message = body['message'] as String? ??
@@ -1706,6 +1711,19 @@ class ApiService {
       if (note != null && note.isNotEmpty) 'note': note,
     }, token: token);
     return _parseDeliveryResponse(raw);
+  }
+
+  /// POST /v1/deliveries/scan-qr — pickup / handover scan of a package QR.
+  /// Returns `action` (pickup_confirmed | verify_payment | …) and `delivery`.
+  static Future<Map<String, dynamic>> scanDeliveryQr(String qr) async {
+    final raw = await _rawPost('/deliveries/scan-qr', {'qr_token': qr}, token: await _tokenOrThrow());
+    return _decodeData(raw, 'Scan failed');
+  }
+
+  /// POST /v1/deliveries/{id}/collect — verify the money received (cash ៛/$, bank ៛/$); completes the package.
+  static Future<Map<String, dynamic>> collectDeliveryPayment(int id, Map<String, dynamic> body) async {
+    final raw = await _rawPost('/deliveries/$id/collect', body, token: await _tokenOrThrow());
+    return _decodeData(raw, 'Could not verify the payment');
   }
 
   /// POST /v1/deliveries/{id}/return — the failed package is back at the shop.
@@ -3284,7 +3302,8 @@ class ApiService {
     if (raw.statusCode == 200 || raw.statusCode == 201) {
       return (
         phone: body['phone'] as String? ?? phone,
-        code:  body['code']  as int?,
+        // Never surfaced in release builds, whatever the server returns.
+        code:  kDebugMode ? body['code'] as int? : null,
       );
     }
 
@@ -3653,10 +3672,33 @@ class ApiService {
     return _decodeData(raw, 'Could not open the statement');
   }
 
+  /// GET /v1/driver/staff/packages — packages admin assigned to me (active + today's finished).
+  static Future<({List<Map<String, dynamic>> active, List<Map<String, dynamic>> done})> getStaffPackages() async {
+    final raw = await _rawGet('/driver/staff/packages', token: await _tokenOrThrow());
+    final d = _decodeData(raw, 'Could not load your packages');
+    List<Map<String, dynamic>> list(String k) =>
+        (d[k] as List? ?? const []).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+    return (active: list('active'), done: list('done'));
+  }
+
+  /// GET /v1/driver/staff/today — ROTEH staff driver: today's packages and cash to hand over.
+  static Future<Map<String, dynamic>> getStaffToday({DateTime? date}) async {
+    String two(int v) => v.toString().padLeft(2, '0');
+    final q = date == null ? '' : '?date=${date.year}-${two(date.month)}-${two(date.day)}';
+    final raw = await _rawGet('/driver/staff/today$q', token: await _tokenOrThrow());
+    return _decodeData(raw, 'Could not load today');
+  }
+
   /// GET /v1/partner/packages/{id}
   static Future<PartnerPackage> getPartnerPackage(int id) async {
     final raw = await _rawGet('/partner/packages/$id', token: await _tokenOrThrow());
     return PartnerPackage.fromJson(_decodeData(raw, 'Could not load package')['package'] as Map<String, dynamic>);
+  }
+
+  /// GET /v1/partner/packages/{id}/label — 30-minute link to the 80 mm thermal invoice.
+  static Future<String> getPartnerPackageLabelUrl(int id) async {
+    final raw = await _rawGet('/partner/packages/$id/label', token: await _tokenOrThrow());
+    return _decodeData(raw, 'Could not open the invoice')['url'].toString();
   }
 
   /// POST /v1/partner/packages/{id}/cancel
@@ -3674,6 +3716,7 @@ class ApiService {
     await prefs.setString(_keyToken, token);
     if (refreshToken != null) await prefs.setString(_keyRefreshToken, refreshToken);
     await prefs.setString(_keyRole,  user.role);
+    await prefs.setString(_keyDriverType, user.driverType ?? '');
     await prefs.setString(_keyName,  user.name);
     await prefs.setString(_keyEmail, user.email);
     await prefs.setString(_keyPhone, user.phone);
@@ -3685,6 +3728,7 @@ class ApiService {
     await prefs.remove(_keyToken);
     await prefs.remove(_keyRefreshToken);
     await prefs.remove(_keyRole);
+    await prefs.remove(_keyDriverType);
     await prefs.remove(_keyName);
     await prefs.remove(_keyEmail);
     await prefs.remove(_keyPhone);
@@ -3714,6 +3758,12 @@ class ApiService {
   static Future<String?> getRole() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getString(_keyRole);
+  }
+
+  /// Saved driver type (owner | rental | employee | staff) — '' when unknown.
+  static Future<String> getDriverType() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_keyDriverType) ?? '';
   }
 
   static Future<UserModel?> getSavedUser() async {
@@ -3975,30 +4025,6 @@ class ApiService {
 
   // ── Safety ─────────────────────────────────────────────────────────────────
 
-  static Future<FakeCallResult> triggerFakeCall({int delaySeconds = 5}) async {
-    final token = await getToken();
-    if (token == null) throw const ApiException('Not authenticated.', 401);
-    final raw = await _rawPost('/safety/fake-call', {'delay_seconds': delaySeconds}, token: token);
-    final body = jsonDecode(raw.body) as Map<String, dynamic>;
-    if (raw.statusCode == 200 || raw.statusCode == 201) {
-      final data = (body['data'] as Map<String, dynamic>?) ?? body;
-      return FakeCallResult.fromJson(data);
-    }
-    throw ApiException(body['message'] as String? ?? 'Failed.', raw.statusCode);
-  }
-
-  static Future<SosResult> sendSos(int rideId) async {
-    final token = await getToken();
-    if (token == null) throw const ApiException('Not authenticated.', 401);
-    final raw = await _rawPost('/rides/$rideId/sos', {}, token: token);
-    final body = jsonDecode(raw.body) as Map<String, dynamic>;
-    if (raw.statusCode == 200 || raw.statusCode == 201) {
-      final data = (body['data'] as Map<String, dynamic>?) ?? body;
-      return SosResult.fromJson(data);
-    }
-    throw ApiException(body['message'] as String? ?? 'Failed.', raw.statusCode);
-  }
-
   static Future<ShareTripResult> shareTrip(int rideId) async {
     final token = await getToken();
     if (token == null) throw const ApiException('Not authenticated.', 401);
@@ -4131,17 +4157,6 @@ class ApiService {
     final payload = <String, dynamic>{'incident_type': type, 'description': description};
     if (rideId != null) payload['ride_id'] = rideId;
     final raw = await _rawPost('/safety-incidents', payload, token: token);
-    if (raw.statusCode == 200 || raw.statusCode == 201) return;
-    final body = jsonDecode(raw.body) as Map<String, dynamic>;
-    throw ApiException(body['message'] as String? ?? 'Failed.', raw.statusCode);
-  }
-
-  static Future<void> sendSosAlert({required int rideId, String? message}) async {
-    final token = await getToken();
-    if (token == null) throw const ApiException('Not authenticated.', 401);
-    final payload = <String, dynamic>{'ride_id': rideId};
-    if (message != null) payload['message'] = message;
-    final raw = await _rawPost('/sos/alert', payload, token: token);
     if (raw.statusCode == 200 || raw.statusCode == 201) return;
     final body = jsonDecode(raw.body) as Map<String, dynamic>;
     throw ApiException(body['message'] as String? ?? 'Failed.', raw.statusCode);
@@ -4791,7 +4806,7 @@ class ApiService {
     if (token == null) throw const ApiException('Not authenticated.', 401);
     final raw  = await _rawGet('/referrals', token: token);
     if (raw.statusCode != 200) {
-      return {'code': 'AUTORIDE', 'referred_count': 0, 'points_earned': 0, 'referrals': []};
+      throw ApiException(l10n.connectionErrorRetry, raw.statusCode);
     }
     return jsonDecode(raw.body) as Map<String, dynamic>;
   }
@@ -6464,32 +6479,6 @@ class ChargingStationModel {
 
 // ── Safety models ─────────────────────────────────────────────────────────────
 
-class FakeCallResult {
-  final String callerName;
-  final String callerNumber;
-  final int    delaySeconds;
-  const FakeCallResult({required this.callerName, required this.callerNumber, required this.delaySeconds});
-  factory FakeCallResult.fromJson(Map<String, dynamic> j) {
-    final caller = j['caller'] as Map<String, dynamic>? ?? {};
-    return FakeCallResult(
-      callerName:   caller['name']   as String? ?? 'Unknown',
-      callerNumber: caller['number'] as String? ?? '',
-      delaySeconds: j['delay_seconds'] as int? ?? 5,
-    );
-  }
-}
-
-class SosResult {
-  final String message;
-  final String? shareUrl;
-  final int contactsNotified;
-  const SosResult({required this.message, this.shareUrl, required this.contactsNotified});
-  factory SosResult.fromJson(Map<String, dynamic> j) => SosResult(
-    message:           j['message']            as String? ?? '',
-    shareUrl:          j['share_url']           as String?,
-    contactsNotified:  j['contacts_notified']   as int?    ?? 0,
-  );
-}
 
 class ShareTripResult {
   final String shareToken;

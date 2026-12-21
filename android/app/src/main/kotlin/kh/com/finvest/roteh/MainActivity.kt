@@ -1,4 +1,4 @@
-package com.example.autoride_superapp
+package kh.com.finvest.roteh
 
 import android.content.Context
 import android.content.res.Configuration

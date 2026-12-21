@@ -13,6 +13,12 @@ class DeliveryModel {
   final int?    packageAmount;
   /// Set for Partner packages — delivered by ROTEH staff drivers on a salary.
   final int?    partnerId;
+  /// Partner packages via the office: 'pickup' (shop → office) or
+  /// 'delivery' (office → customer); null for direct jobs.
+  final String? leg;
+  /// This driver's route for the leg (staff list payload): where to collect, where to go.
+  final ({String address, double? lat, double? lng})? routeFrom;
+  final ({String address, double? lat, double? lng})? routeTo;
   final String pickupAddress;
   final String dropoffAddress;
   final String? scheduledAt;
@@ -74,6 +80,9 @@ class DeliveryModel {
     this.packageSize,
     this.packageAmount,
     this.partnerId,
+    this.leg,
+    this.routeFrom,
+    this.routeTo,
     required this.pickupAddress,
     required this.dropoffAddress,
     this.scheduledAt,
@@ -124,6 +133,14 @@ class DeliveryModel {
   /// carried no payout information at all — callers must not fall back to a
   /// hard-coded rate, since the commission is configured server-side.
   bool get isPartnerPackage => partnerId != null;
+  bool get isPickupLeg   => leg == 'pickup';
+  bool get isDeliveryLeg => leg == 'delivery';
+
+  static ({String address, double? lat, double? lng})? _route(dynamic v) {
+    if (v is! Map) return null;
+    double? d(dynamic x) => x == null ? null : double.tryParse(x.toString());
+    return (address: v['address']?.toString() ?? '', lat: d(v['lat']), lng: d(v['lng']));
+  }
 
   /// Cash the driver collects from the receiver: COD, plus the delivery fee
   /// when the receiver pays it in cash.
@@ -164,6 +181,9 @@ class DeliveryModel {
       packageSize:    json['package_size'] as String?,
       packageAmount:  json['package_amount'] != null ? _toInt(json['package_amount']) : (json['package_price'] != null ? _toInt(json['package_price']) : null),
       partnerId:      json['partner_id'] == null ? null : _toInt(json['partner_id']),
+      leg:            json['leg']?.toString(),
+      routeFrom:      _route(json['collect_from']),
+      routeTo:        _route(json['destination']),
       pickupAddress:  json['pickup_address'] as String,
       dropoffAddress: json['dropoff_address'] as String,
       scheduledAt:    json['scheduled_at'] as String?,

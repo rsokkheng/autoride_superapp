@@ -20,7 +20,6 @@ import 'delivery_screen.dart';
 import 'marketplace_screen.dart';
 import 'charging_stations.dart';
 import 'chat_screen.dart';
-import 'payment_methods_screen.dart';
 import 'safety_screen.dart';
 import 'trip_history_screen.dart';
 import 'trip_tracking_screen.dart';
@@ -890,8 +889,6 @@ class _ProfileTabState extends State<_ProfileTab> {
                     onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const LoyaltyScreen()))),
                 _ProfileMenuItem(icon: Icons.card_giftcard_outlined, label: l.referEarn,
                     onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ReferralScreen()))),
-                _ProfileMenuItem(icon: Icons.payment_outlined, label: l.paymentMethods,
-                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PaymentMethodsScreen()))),
                 _ProfileMenuItem(icon: Icons.history_outlined, label: l.tripHistory,
                     onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TripHistoryScreen()))),
                 _ProfileMenuItem(icon: Icons.directions_car_outlined, label: l.myRentals,

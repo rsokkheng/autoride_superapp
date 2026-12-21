@@ -30,6 +30,7 @@ import '../shared/chat_screen.dart';
 import '../passenger/safety_screen.dart';
 import '../passenger/charging_stations.dart';
 import 'driver_active_trip_screen.dart';
+import 'staff_home_screen.dart';
 import 'driver_delivery_active_screen.dart';
 import 'driver_missions_screen.dart';
 import 'driver_history_screen.dart';
@@ -64,12 +65,38 @@ class _DriverHomeScreenState extends State<DriverHomeScreen> with WidgetsBinding
 
   bool get _isOnline => _driverStatus != DriverStatus.offline;
 
+  /// ROTEH staff (salary, Partner packages only) get their own home —
+  /// null until known (saved type, then refreshed from /auth/me).
+  bool? _isStaff;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _loadGoOnlineGate();
-    _loadModes();
+    _detectStaff();
+  }
+
+  Future<void> _detectStaff() async {
+    final saved = await ApiService.getDriverType();
+    if (!mounted) return;
+    if (saved.isNotEmpty) _setStaff(saved == 'staff');
+    try {
+      final me = await ApiService.getMe();
+      if (mounted) _setStaff(me.isStaff);
+    } catch (_) {
+      if (mounted && _isStaff == null) _setStaff(false);
+    }
+  }
+
+  void _setStaff(bool staff) {
+    final first = _isStaff == null;
+    if (_isStaff == staff) return;
+    setState(() => _isStaff = staff);
+    // Ride drivers: online gate + service modes (not used by staff).
+    if (!staff && first) {
+      _loadGoOnlineGate();
+      _loadModes();
+    }
   }
 
   @override
@@ -329,6 +356,14 @@ class _DriverHomeScreenState extends State<DriverHomeScreen> with WidgetsBinding
 
   @override
   Widget build(BuildContext context) {
+    if (_isStaff == null) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator(color: AppTheme.accent)));
+    }
+    if (_isStaff!) {
+      return StaffHomeScreen(
+        profile: _DriverProfile(onGoToEarnings: () {}, onWalletChanged: () {}),
+      );
+    }
     final pages = [
       _DriverDashboard(
         driverStatus:  _driverStatus,
@@ -505,6 +540,17 @@ class _DriverDashboardState extends State<_DriverDashboard>
     with WidgetsBindingObserver {
   DriverStatsModel? _stats;
   UserModel? _user;
+  /// ROTEH staff (salary): Partner packages only — no ride/rental modes, no
+  /// per-trip earnings; shows today's cash to hand over instead.
+  Map<String, dynamic>? _staffToday;
+  List<Map<String, dynamic>> _staffActive = const [];
+  List<Map<String, dynamic>> _staffDone = const [];
+  RealtimeSubscription? _staffSub;
+  Timer? _staffTimer;
+  bool get _isStaff => _user?.isStaff ?? false;
+  bool get _mRide     => !_isStaff && widget.modeRide;
+  bool get _mDelivery => _isStaff || widget.modeDelivery;
+  bool get _mRental   => !_isStaff && widget.modeRental;
   DriverEarningsSummaryModel? _earnings;
   // Admin-managed driver banners (GET /banners) shown in the hero card.
   List<Map<String, dynamic>> _heroBanners = const [];
@@ -724,6 +770,8 @@ class _DriverDashboardState extends State<_DriverDashboard>
     WidgetsBinding.instance.removeObserver(this);
     _stopRequestPolling();
     _surgeTimer?.cancel();
+    _staffTimer?.cancel();
+    _staffSub?.cancel();
     super.dispose();
   }
 
@@ -775,6 +823,46 @@ class _DriverDashboardState extends State<_DriverDashboard>
     } catch (_) {}
   }
 
+  /// Staff: today's card + the packages admin assigned. Refreshes the moment
+  /// admin assigns / reassigns (Reverb), with a 60 s fallback.
+  Future<void> _loadStaffToday() async {
+    if (!_isStaff) return;
+    _watchStaffAssignments();
+    try {
+      final results = await Future.wait([ApiService.getStaffToday(), ApiService.getStaffPackages()]);
+      if (!mounted) return;
+      final pk = results[1] as ({List<Map<String, dynamic>> active, List<Map<String, dynamic>> done});
+      setState(() {
+        _staffToday  = results[0] as Map<String, dynamic>;
+        _staffActive = pk.active;
+        _staffDone   = pk.done;
+      });
+    } catch (_) {}
+  }
+
+  void _watchStaffAssignments() {
+    _staffTimer ??= Timer.periodic(const Duration(seconds: 60), (_) => _loadStaffToday());
+    if (_staffSub != null) return;
+    ApiService.getUserId().then((id) {
+      if (!mounted || id == null || _staffSub != null) return;
+      _staffSub = RealtimeService.instance.subscribe('driver.$id', (event, data) {
+        if (event == 'staff.assigned' || event == 'staff.unassigned') _loadStaffToday();
+      });
+    });
+  }
+
+  Future<void> _openStaffPackage(Map<String, dynamic> json) async {
+    final user = await ApiService.getSavedUser();
+    if (!mounted) return;
+    await Navigator.push(context, MaterialPageRoute(
+      builder: (_) => DriverDeliveryActiveScreen(
+        delivery: DeliveryModel.fromJson(json),
+        driverIdStr: user?.id.toString() ?? 'unknown',
+      ),
+    ));
+    if (mounted) _loadStaffToday();
+  }
+
   Future<void> _loadData() async {
     _loadMissedBadge();
     try {
@@ -802,17 +890,18 @@ class _DriverDashboardState extends State<_DriverDashboard>
         _stats = results[0] as DriverStatsModel;
         // While on a trip, no new requests are shown.
         final rides = results[1] as List<RideModel>;
-        _pendingRide = (onTrip || !widget.modeRide) ? null : _firstRide(rides);
+        _pendingRide = (onTrip || !_mRide) ? null : _firstRide(rides);
         final deliveries = results[2] as List<DeliveryModel>;
-        _pendingDelivery = (onTrip || !widget.modeDelivery) ? null : _firstDelivery(deliveries);
+        _pendingDelivery = (onTrip || !_mDelivery) ? null : _firstDelivery(deliveries);
         _activeRide     = activeRide;
         _activeDelivery = activeDelivery;
         _user           = results[5] as UserModel;
       });
-      if ((activeRide != null || activeDelivery != null) && !widget.isBusy) {
+      if ((activeRide != null || activeDelivery != null) && !widget.isBusy && !_isStaff) {
         widget.onBusy();
       }
     } catch (_) {}
+    _loadStaffToday();
 
     // Dashboard extras — each on its own so one failing never blanks the rest.
     ApiService.getBanners().then((list) {
@@ -887,7 +976,7 @@ class _DriverDashboardState extends State<_DriverDashboard>
     // this only ran when _pendingRide was null, so a cancelled request just
     // sat there forever until the driver manually accepted/declined it.
     // Only job types the driver switched on (the server filters too).
-    if (widget.modeRide) try {
+    if (_mRide) try {
       final rides = await ApiService.getAvailableRides();
       if (!mounted) return;
       if (_pendingRide != null && !rides.any((r) => r.id == _pendingRide!.id)) {
@@ -903,7 +992,7 @@ class _DriverDashboardState extends State<_DriverDashboard>
     } catch (e) {
       debugPrint('[Driver] getAvailableRides error: $e');
     }
-    if (widget.modeDelivery) try {
+    if (_mDelivery) try {
       final deliveries = await ApiService.getAvailableDeliveries();
       if (!mounted) return;
       if (_pendingDelivery != null && !deliveries.any((d) => d.id == _pendingDelivery!.id)) {
@@ -915,7 +1004,7 @@ class _DriverDashboardState extends State<_DriverDashboard>
     } catch (e) {
       debugPrint('[Driver] getAvailableDeliveries error: $e');
     }
-    if (widget.modeRental) try {
+    if (_mRental) try {
       final rentals = await ApiService.getAvailableRentals();
       if (!mounted) return;
       if (_pendingRental != null && !rentals.any((r) => r['id'] == _pendingRental!['id'])) {
@@ -988,6 +1077,8 @@ class _DriverDashboardState extends State<_DriverDashboard>
           child: Icon(Icons.notifications_none_rounded, color: context.appTextPrimary, size: 28),
         ),
       ),
+      // ROTEH staff have no online/offline — admin assigns their packages.
+      if (!_isStaff)
       Column(mainAxisSize: MainAxisSize.min, children: [
         Transform.scale(
           scale: 1.1,
@@ -1175,6 +1266,7 @@ class _DriverDashboardState extends State<_DriverDashboard>
 
   Widget _buildMoneyRow(BuildContext context) {
     final l = AppLocalizations.of(context);
+    if (_isStaff) return const SizedBox.shrink(); // shown in the staff card
     Widget money(IconData icon, Color color, String label, String value, VoidCallback onTap) => Expanded(
           child: _card(
             onTap: onTap,
@@ -1228,6 +1320,11 @@ class _DriverDashboardState extends State<_DriverDashboard>
       (Icons.account_balance_wallet_rounded, const Color(0xFF0D9488), l.wallet,              () => push(const WalletScreen()), 0),
       (Icons.settings_rounded,               const Color(0xFF475569), l.settings,            () => widget.onOpenTab(4), 0),
     ];
+    // Staff are paid by salary: no missions, per-trip earnings or wallet top-ups.
+    if (_isStaff) {
+      items.removeWhere((i) => i.$1 == Icons.rocket_launch_rounded || i.$1 == Icons.payments_rounded
+          || i.$1 == Icons.account_balance_wallet_rounded);
+    }
     return GridView.count(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
@@ -1311,7 +1408,7 @@ class _DriverDashboardState extends State<_DriverDashboard>
           children: [
             _buildHeader(context),
             const SizedBox(height: 18),
-            _buildHero(context),
+            if (!_isStaff) _buildHero(context),
             const SizedBox(height: 16),
 
             // Surge zone banner — red when inside, amber when nearby
@@ -1346,22 +1443,30 @@ class _DriverDashboardState extends State<_DriverDashboard>
                 );
               }),
 
-            // Service modes (multi-select, at least one active)
+            // Service modes (multi-select, at least one active) — staff: Partner packages only
+            if (_isStaff)
+              _StaffTodayCard(data: _staffToday, onRefresh: _loadStaffToday)
+            else
             Row(children: [
               _ModeTile(image: 'assets/ride.png', tint: AppTheme.accent, title: AppLocalizations.of(context).rideLabel,
-                  subtitle: AppLocalizations.of(context).drvRideSub, active: widget.modeRide,
-                  onTap: () => widget.onModeRide(!widget.modeRide)),
+                  subtitle: AppLocalizations.of(context).drvRideSub, active: _mRide,
+                  onTap: () => widget.onModeRide(!_mRide)),
               const SizedBox(width: 10),
               _ModeTile(image: 'assets/Delivery.png', tint: AppTheme.accentOrange, title: AppLocalizations.of(context).delivery,
-                  subtitle: AppLocalizations.of(context).drvDeliverySub, active: widget.modeDelivery,
-                  onTap: () => widget.onModeDelivery(!widget.modeDelivery)),
+                  subtitle: AppLocalizations.of(context).drvDeliverySub, active: _mDelivery,
+                  onTap: () => widget.onModeDelivery(!_mDelivery)),
               const SizedBox(width: 10),
               _ModeTile(image: 'assets/Rental.png', tint: const Color(0xFF9C27B0), title: AppLocalizations.of(context).rental,
-                  subtitle: AppLocalizations.of(context).drvRentalSub, active: widget.modeRental,
-                  onTap: () => widget.onModeRental(!widget.modeRental)),
+                  subtitle: AppLocalizations.of(context).drvRentalSub, active: _mRental,
+                  onTap: () => widget.onModeRental(!_mRental)),
             ]),
             const SizedBox(height: 18),
 
+            // Staff: the packages admin assigned (no online/offline, no offers).
+            if (_isStaff) ...[
+              _StaffPackagesSection(active: _staffActive, done: _staffDone, onOpen: _openStaffPackage),
+              const SizedBox(height: 14),
+            ] else
             // Active mode cards (one per active mode)
             if (widget.isOnline) ...[
               // While busy — show resume card
@@ -1414,7 +1519,7 @@ class _DriverDashboardState extends State<_DriverDashboard>
                 ),
                 const SizedBox(height: 14),
               ] else ...[
-                if (widget.modeRide) ...[
+                if (_mRide) ...[
                   if (_pendingRide != null) ...[
                     SectionHeader(title: AppLocalizations.of(context).incomingRideRequest),
                     const SizedBox(height: 14),
@@ -1444,7 +1549,7 @@ class _DriverDashboardState extends State<_DriverDashboard>
                   ],
                   const SizedBox(height: 14),
                 ],
-                if (widget.modeDelivery) ...[
+                if (_mDelivery) ...[
                   if (_pendingDelivery != null) ...[
                     SectionHeader(title: AppLocalizations.of(context).incomingDeliveryRequest),
                     const SizedBox(height: 14),
@@ -1487,7 +1592,7 @@ class _DriverDashboardState extends State<_DriverDashboard>
                   ],
                   const SizedBox(height: 14),
                 ],
-                if (widget.modeRental) ...[
+                if (_mRental) ...[
                   if (_pendingRental != null) ...[
                     SectionHeader(title: AppLocalizations.of(context).incomingRentalRequest),
                     const SizedBox(height: 14),
@@ -3297,6 +3402,8 @@ class _DriverProfileState extends State<_DriverProfile> {
   String _phone        = '';
   String _vehicleName  = '';
   String _vehiclePlate = '';
+  double? _rating;
+  int?    _totalTrips;
   bool _loading = true;
 
   @override
@@ -3317,6 +3424,8 @@ class _DriverProfileState extends State<_DriverProfile> {
       setState(() {
         _name  = user.name;
         _phone = user.phone;
+        _rating     = user.rating;
+        _totalTrips = user.totalTrips;
         if (vehicles.isNotEmpty) {
           _vehicleName  = vehicles.first.displayName;
           _vehiclePlate = vehicles.first.licensePlate;
@@ -3360,11 +3469,14 @@ class _DriverProfileState extends State<_DriverProfile> {
           Text(_phone, style: TextStyle(color: context.appTextSecondary, fontSize: 13)),
           SizedBox(height: 8),
           Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Icon(Icons.star, color: AppTheme.gold, size: 18),
-            SizedBox(width: 4),
-            Text('4.87', style: TextStyle(color: context.appTextPrimary, fontWeight: FontWeight.w600)),
-            SizedBox(width: 4),
-            Text(AppLocalizations.of(context).n1204Trips2, style: TextStyle(color: context.appTextSecondary, fontSize: 13)),
+            if (_rating != null && _rating! > 0) ...[
+              Icon(Icons.star, color: AppTheme.gold, size: 18),
+              SizedBox(width: 4),
+              Text(_rating!.toStringAsFixed(2), style: TextStyle(color: context.appTextPrimary, fontWeight: FontWeight.w600)),
+              SizedBox(width: 8),
+            ],
+            if (_totalTrips != null)
+              Text('${AppLocalizations.of(context).trips}: $_totalTrips', style: TextStyle(color: context.appTextSecondary, fontSize: 13)),
           ]),
           SizedBox(height: 20),
           if (_vehicleName.isNotEmpty)
@@ -3483,5 +3595,184 @@ class _MovingFlag extends StatelessWidget {
       child: Text(label, style: TextStyle(
           color: color, fontSize: 11, fontWeight: FontWeight.w600)),
     );
+  }
+}
+
+// ── ROTEH staff (salary) — Partner packages only ─────────────────────────────
+
+class _StaffTodayCard extends StatelessWidget {
+  final Map<String, dynamic>? data;
+  final Future<void> Function() onRefresh;
+  const _StaffTodayCard({required this.data, required this.onRefresh});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    int n(String k) => (data?[k] as num?)?.toInt() ?? 0;
+    final toReturn = n('returning');
+    Widget stat(String label, String value, Color color) => Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: context.appTextSecondary, fontSize: 11)),
+            const SizedBox(height: 2),
+            FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft,
+                child: Text(value, style: TextStyle(color: color, fontSize: 16, fontWeight: FontWeight.w600))),
+          ]),
+        );
+    return Material(
+      color: context.appSurface,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: onRefresh,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Container(
+                width: 40, height: 40,
+                decoration: BoxDecoration(color: AppTheme.accentOrange.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12)),
+                child: Image.asset('assets/Delivery.png', width: 26, height: 26,
+                    errorBuilder: (_, __, ___) => const Icon(Icons.inventory_2_rounded, color: AppTheme.accentOrange)),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(l.drvStaffTitle, style: TextStyle(color: context.appTextPrimary, fontSize: 14, fontWeight: FontWeight.w600)),
+                  Text(l.drvStaffSub, maxLines: 2,
+                      style: TextStyle(color: context.appTextSecondary, fontSize: 11.5, height: 1.3)),
+                ]),
+              ),
+            ]),
+            const Divider(height: 20),
+            Row(children: [
+              stat(l.drvTodayDelivered, '${n('delivered')}', AppTheme.success),
+              stat(l.drvToReturn, '$toReturn', toReturn > 0 ? AppTheme.danger : context.appTextPrimary),
+              stat(l.drvCashToHandOver, AppTheme.khr(n('cash_to_hand_over')), AppTheme.accent),
+            ]),
+            if (n('salary') > 0) ...[
+              const SizedBox(height: 10),
+              Row(children: [
+                Icon(Icons.badge_outlined, size: 16, color: context.appTextSecondary),
+                const SizedBox(width: 6),
+                Text('${l.drvMonthlySalary}: ', style: TextStyle(color: context.appTextSecondary, fontSize: 12)),
+                Text(AppTheme.khr(n('salary')), style: TextStyle(color: context.appTextPrimary, fontSize: 12, fontWeight: FontWeight.w600)),
+              ]),
+            ],
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// Staff: packages admin assigned — to pick up, on the way, to return — plus
+/// today's finished ones. Tap a package to scan / deliver / return it.
+class _StaffPackagesSection extends StatelessWidget {
+  final List<Map<String, dynamic>> active;
+  final List<Map<String, dynamic>> done;
+  final ValueChanged<Map<String, dynamic>> onOpen;
+  const _StaffPackagesSection({required this.active, required this.done, required this.onOpen});
+
+  String _code(Map p) => 'PKG-${(p['id'] ?? 0).toString().padLeft(6, '0')}';
+
+  (String, Color, IconData) _state(AppLocalizations l, String status) => switch (status) {
+        'accepted' || 'assigned'   => (l.drvToPickUp, AppTheme.warning, Icons.storefront_rounded),
+        'delivery_failed'          => (l.drvToReturn, AppTheme.danger, Icons.assignment_return_rounded),
+        'returned' || 'at_roteh'   => (l.drvAtRoteh, AppTheme.textSecondary, Icons.warehouse_rounded),
+        'completed' || 'delivered' => (l.delivered, AppTheme.success, Icons.check_circle_rounded),
+        _                          => (l.drvOnTheWay, AppTheme.accentOrange, Icons.local_shipping_rounded),
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    Widget tile(Map<String, dynamic> p, {bool finished = false}) {
+      final (label, color, icon) = _state(l, p['status']?.toString() ?? '');
+      final cod = (num.tryParse('${p['package_amount'] ?? 0}') ?? 0).round();
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Material(
+          color: context.appSurface,
+          borderRadius: BorderRadius.circular(14),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: finished ? null : () => onOpen(p),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(children: [
+                Container(
+                  width: 40, height: 40,
+                  decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12)),
+                  child: Icon(icon, color: color, size: 22),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Row(children: [
+                      Text(_code(p), style: TextStyle(color: context.appTextPrimary, fontWeight: FontWeight.w600, fontSize: 13)),
+                      const SizedBox(width: 6),
+                      Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: color, fontSize: 11.5, fontWeight: FontWeight.w600))),
+                    ]),
+                    const SizedBox(height: 2),
+                    Text(
+                      (p['status'] == 'accepted' || p['status'] == 'assigned')
+                          ? '${p['shop_name'] ?? p['sender_name'] ?? ''} · ${p['pickup_address'] ?? ''}'
+                          : '${p['recipient_name'] ?? ''} · ${p['dropoff_address'] ?? ''}',
+                      maxLines: 1, overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: context.appTextSecondary, fontSize: 12),
+                    ),
+                  ]),
+                ),
+                if (cod > 0)
+                  Text(AppTheme.khr(cod), style: TextStyle(color: context.appTextPrimary, fontSize: 12.5, fontWeight: FontWeight.w600)),
+                if (!finished) Icon(Icons.chevron_right_rounded, color: context.appTextSecondary),
+              ]),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [
+        Text(l.drvMyPackages, style: TextStyle(color: context.appTextPrimary, fontSize: 15, fontWeight: FontWeight.w600)),
+        const SizedBox(width: 6),
+        if (active.isNotEmpty)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+            decoration: BoxDecoration(color: AppTheme.accent, borderRadius: BorderRadius.circular(10)),
+            child: Text('${active.length}', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)),
+          ),
+      ]),
+      const SizedBox(height: 8),
+      if (active.isEmpty)
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(color: context.appSurface, borderRadius: BorderRadius.circular(14)),
+          child: Column(children: [
+            Icon(Icons.inventory_2_outlined, size: 36, color: context.appTextSecondary.withValues(alpha: 0.6)),
+            const SizedBox(height: 6),
+            Text(l.drvNoPackagesAssigned, textAlign: TextAlign.center,
+                style: TextStyle(color: context.appTextSecondary, fontSize: 12.5)),
+          ]),
+        )
+      else
+        for (final p in active) tile(p),
+      if (done.isNotEmpty) ...[
+        const SizedBox(height: 6),
+        Theme(
+          data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+          child: ExpansionTile(
+            tilePadding: EdgeInsets.zero,
+            title: Text('${l.drvFinishedToday} (${done.length})',
+                style: TextStyle(color: context.appTextSecondary, fontSize: 13, fontWeight: FontWeight.w500)),
+            children: [for (final p in done) tile(p, finished: true)],
+          ),
+        ),
+      ],
+    ]);
   }
 }

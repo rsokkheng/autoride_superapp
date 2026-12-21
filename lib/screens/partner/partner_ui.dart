@@ -14,16 +14,18 @@ import 'partner_statement_screen.dart';
 class PackageUi {
   PackageUi._();
 
-  static const statuses = ['pending', 'confirmed', 'driver_assigned', 'picked_up', 'in_transit', 'completed'];
+  static const statuses = ['pending', 'confirmed', 'driver_assigned', 'picked_up', 'at_office', 'in_transit', 'completed'];
 
   static String status(AppLocalizations l, String s) => switch (s) {
         'pending'         => l.pkStatusPending,
         'confirmed'       => l.pkStatusConfirmed,
         'driver_assigned' => l.pkStatusDriverAssigned,
         'picked_up'       => l.pkStatusPickedUp,
+        'at_office'       => l.pkStatusAtOffice,
         'in_transit'      => l.pkStatusInTransit,
         'completed'       => l.pkStatusCompleted,
         'failed'          => l.pkStatusFailed,
+        'at_roteh'        => l.pkStatusAtRoteh,
         'returned'        => l.pkStatusReturned,
         'cancelled'       => l.pkStatusCancelled,
         _                 => s,
@@ -45,8 +47,10 @@ class PackageUi {
         'pending'                                     => AppTheme.warning,
         'confirmed'                                   => AppTheme.confirmBlue,
         'driver_assigned' || 'picked_up' || 'in_transit' => AppTheme.accentOrange,
+        'at_office'                                   => const Color(0xFF7C3AED),
         'completed'                                   => AppTheme.success,
         'failed'                                      => AppTheme.danger,
+        'at_roteh'                                    => const Color(0xFFB45309),
         'returned'                                    => const Color(0xFF6D4C41),
         'cancelled'                                   => AppTheme.textSecondary,
         _                                             => AppTheme.textSecondary,
@@ -57,9 +61,11 @@ class PackageUi {
         'confirmed'       => Icons.verified_outlined,
         'driver_assigned' => Icons.two_wheeler_rounded,
         'picked_up'       => Icons.inventory_2_rounded,
+        'at_office'       => Icons.warehouse_rounded,
         'in_transit'      => Icons.local_shipping_rounded,
         'completed'       => Icons.check_circle_rounded,
         'failed'          => Icons.phone_disabled_rounded,
+        'at_roteh'        => Icons.warehouse_rounded,
         'returned'        => Icons.assignment_return_rounded,
         'cancelled'       => Icons.cancel_rounded,
         _                 => Icons.circle_outlined,

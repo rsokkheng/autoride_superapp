@@ -29,6 +29,9 @@
       "api_key": [
         {
           "current_key": "AIzaSyDdZwBODjZrztUHv-3aocywA8kpdULu5E8"
+        },
+        {
+          "current_key": "AIzaSyAhHmMliGSlPu84ubuOJYxCSfGLNZnYq9o"
         }
       ],
       "services": {
@@ -39,10 +42,10 @@
               "client_type": 3
             },
             {
-              "client_id": "302191973529-r3ogka7krjj7tb2gg0jadloc0c9hf86o.apps.googleusercontent.com",
+              "client_id": "302191973529-02stgdte8n51t2hr3vdic9tnlnq94lk0.apps.googleusercontent.com",
               "client_type": 2,
               "ios_info": {
-                "bundle_id": "com.example.autorideSuperapp"
+                "bundle_id": "com.example.autorideSupperApp"
               }
             }
           ]
@@ -73,6 +76,9 @@
       "api_key": [
         {
           "current_key": "AIzaSyDdZwBODjZrztUHv-3aocywA8kpdULu5E8"
+        },
+        {
+          "current_key": "AIzaSyAhHmMliGSlPu84ubuOJYxCSfGLNZnYq9o"
         }
       ],
       "services": {
@@ -83,10 +89,57 @@
               "client_type": 3
             },
             {
-              "client_id": "302191973529-r3ogka7krjj7tb2gg0jadloc0c9hf86o.apps.googleusercontent.com",
+              "client_id": "302191973529-02stgdte8n51t2hr3vdic9tnlnq94lk0.apps.googleusercontent.com",
               "client_type": 2,
               "ios_info": {
-                "bundle_id": "com.example.autorideSuperapp"
+                "bundle_id": "com.example.autorideSupperApp"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:302191973529:android:bd1e1ad437270acdc7d408",
+        "android_client_info": {
+          "package_name": "kh.com.finvest.roteh"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "302191973529-l0nn5qe549bcameqoj5p326luh89brm8.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "kh.com.finvest.roteh",
+            "certificate_hash": "19ee63061b6b8fec4dbfab2de2265d51bc229619"
+          }
+        },
+        {
+          "client_id": "302191973529-durmf5bb0djfrucmvkpd96a6dichl204.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDdZwBODjZrztUHv-3aocywA8kpdULu5E8"
+        },
+        {
+          "current_key": "AIzaSyAhHmMliGSlPu84ubuOJYxCSfGLNZnYq9o"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "302191973529-durmf5bb0djfrucmvkpd96a6dichl204.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "302191973529-02stgdte8n51t2hr3vdic9tnlnq94lk0.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.autorideSupperApp"
               }
             }
           ]

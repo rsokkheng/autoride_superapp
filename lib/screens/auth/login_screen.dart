@@ -208,14 +208,6 @@ class _LoginScreenState extends State<LoginScreen> {
 
   static const _green = GuestShopButton.green;
 
-  bool _showDemo = false;
-
-  void _fillDemo(String email) => setState(() {
-        _emailCtrl.text = email;
-        _passwordCtrl.text = 'password';
-        _showDemo = false;
-      });
-
   InputDecoration _fieldDecoration(String hint, IconData icon, {Widget? suffix}) => InputDecoration(
         hintText: hint,
         hintStyle: TextStyle(color: context.appTextSecondary.withValues(alpha: 0.7), fontSize: 14),
@@ -437,27 +429,6 @@ class _LoginScreenState extends State<LoginScreen> {
                     style: TextStyle(color: context.appTextSecondary, fontSize: 12)),
               ),
             ]),
-
-            const SizedBox(height: 12),
-
-            // ── Demo accounts (collapsed) ────────────────────────────────
-            Center(
-              child: TextButton.icon(
-                onPressed: () => setState(() => _showDemo = !_showDemo),
-                style: TextButton.styleFrom(foregroundColor: context.appTextSecondary),
-                icon: Icon(_showDemo ? Icons.expand_less_rounded : Icons.expand_more_rounded, size: 18),
-                label: Text(l.demoAccounts, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-              ),
-            ),
-            if (_showDemo)
-              Wrap(alignment: WrapAlignment.center, spacing: 8, runSpacing: 8, children: [
-                _DemoTile(label: AppLocalizations.of(context).passenger, icon: Icons.person_outline_rounded,
-                    onTap: () => _fillDemo('sokkhnegry168@gmail.com')),
-                _DemoTile(label: AppLocalizations.of(context).driver, icon: Icons.drive_eta_outlined,
-                    onTap: () => _fillDemo('driver@example.com')),
-                _DemoTile(label: AppLocalizations.of(context).trAdminRole, icon: Icons.admin_panel_settings_outlined,
-                    onTap: () => _fillDemo('admin@example.com')),
-              ]),
           ]),
         ),
       ),
@@ -801,22 +772,3 @@ class _OtpBox extends StatelessWidget {
 
 // ─────────────────────────────────────────────────────────────────────────────
 
-class _DemoTile extends StatelessWidget {
-  final String label;
-  final IconData icon;
-  final VoidCallback onTap;
-
-  const _DemoTile({required this.label, required this.icon, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return ActionChip(
-      onPressed: onTap,
-      avatar: Icon(icon, size: 16, color: GuestShopButton.green),
-      label: Text(label, style: TextStyle(color: context.appTextPrimary, fontSize: 12, fontWeight: FontWeight.w600)),
-      backgroundColor: context.appSurface,
-      side: BorderSide(color: context.appCardBg),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-    );
-  }
-}

@@ -8,6 +8,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/app_log.dart';
+import '../../utils/sos.dart';
 import '../../services/notification_service.dart';
 import '../../services/api_service.dart';
 import '../../services/location_service.dart';
@@ -1367,65 +1368,7 @@ class _DriverActiveTripScreenState extends State<DriverActiveTripScreen>
 
   // ── Dialogs / actions ─────────────────────────────────────────────────────────
 
-  void _showSOS() {
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        backgroundColor: context.appSurface,
-        title: Row(children: [
-          Icon(Icons.warning_amber_rounded, color: AppTheme.danger, size: 28),
-          SizedBox(width: 10),
-          Text(AppLocalizations.of(context).emergencySos,
-              style: TextStyle(color: AppTheme.danger, fontWeight: FontWeight.w800)),
-        ]),
-        content: Text(
-          AppLocalizations.of(context).thisWillAlertEmergencyServices,
-          style: TextStyle(color: context.appTextSecondary),
-        ),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(AppLocalizations.of(context).cancel,
-                  style: TextStyle(color: context.appTextSecondary))),
-          ElevatedButton(
-            onPressed: () { Navigator.pop(context); _sendSOS(); },
-            style: AppTheme.confirmButtonStyle(background: AppTheme.danger),
-            child: Text(AppLocalizations.of(context).sendSos),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _sendSOS() async {
-    if (widget.ride == null) return;
-    try {
-      await ApiService.sendSosAlert(
-        rideId: widget.ride!.id,
-        message: 'Driver-initiated SOS during active trip.',
-      );
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(AppLocalizations.of(context).sosSentHelpIsOn),
-        backgroundColor: AppTheme.danger,
-        behavior: SnackBarBehavior.floating,
-      ));
-    } on ApiException catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('SOS failed: ${e.message}'),
-        backgroundColor: AppTheme.danger,
-        behavior: SnackBarBehavior.floating,
-      ));
-    } catch (_) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(AppLocalizations.of(context).trSosFailedCall),
-        backgroundColor: AppTheme.danger,
-        behavior: SnackBarBehavior.floating,
-      ));
-    }
-  }
+  void _showSOS() => showSosDialog(context, rideId: widget.ride?.id);
 
   Future<void> _openRideChat() async {
     if (widget.ride == null) return;
