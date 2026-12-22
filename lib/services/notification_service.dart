@@ -2,7 +2,6 @@ import 'dart:async';
 
 import '../screens/partner/partner_packages_screen.dart';
 import '../screens/partner/partner_register_screen.dart';
-import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart' show Color, MaterialPageRoute, ValueNotifier;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -16,6 +15,7 @@ import 'api_service.dart';
 import '../l10n/l10n.dart';
 
 // Mirrors the backend's FcmService::TYPE_SOUNDS map — keep both in sync.
+// (The background handler uses channelId; asset names the sound file.)
 // channelId must match an AndroidNotificationChannel created in
 // NotificationService.initialize(), and asset must match a file under
 // assets/sounds/ (foreground playback) and android/.../res/raw +
@@ -25,6 +25,7 @@ const Map<String, ({String channelId, String asset})> _typeSounds = {
   'delivery_requested':  (channelId: 'booking_alerts', asset: 'booking'),
   'ride_accepted':       (channelId: 'ride_updates',   asset: 'accepted'),
   'delivery_accepted':   (channelId: 'ride_updates',   asset: 'accepted'),
+  'driver_arrived':      (channelId: 'ride_updates',   asset: 'accepted'),
 };
 
 // Must be a top-level (or static) function — FCM invokes this in a
@@ -92,7 +93,6 @@ class NotificationService {
   NotificationService._();
 
   final _plugin = FlutterLocalNotificationsPlugin();
-  final _audioPlayer = AudioPlayer();
   bool _initialized = false;
 
   static const _rideChannel = AndroidNotificationChannel(
@@ -150,6 +150,27 @@ class NotificationService {
   /// admin dashboard can refresh its unread badge.
   final adminAlertReceived = ValueNotifier<int>(0);
 
+  // The server's channel for every push without a sound of its own (driver
+  // arrived, trip started, cancellations, wallet…). Without it Android files
+  // them under an unnamed "Miscellaneous" channel.
+  static const _generalChannel = AndroidNotificationChannel(
+    'general',
+    'General',
+    description: 'Trip, delivery, wallet and account updates',
+    importance: Importance.high,
+    playSound: true,
+  );
+
+  // A booking that arrives while the app is open: shown silently, because the
+  // request card on screen is already ringing (BookingRinger).
+  static const _bookingInAppChannel = AndroidNotificationChannel(
+    'booking_in_app',
+    'Booking Alerts (app open)',
+    description: 'New requests while the app is open; the request screen rings',
+    importance: Importance.high,
+    playSound: false,
+  );
+
   static const _rideUpdatesChannel = AndroidNotificationChannel(
     'ride_updates',
     'Ride Updates',
@@ -183,6 +204,8 @@ class NotificationService {
     await androidPlugin?.createNotificationChannel(_rideUpdatesChannel);
     await androidPlugin?.createNotificationChannel(_shopChannel);
     await androidPlugin?.createNotificationChannel(_adminChannel);
+    await androidPlugin?.createNotificationChannel(_generalChannel);
+    await androidPlugin?.createNotificationChannel(_bookingInAppChannel);
     await androidPlugin?.requestNotificationsPermission();
 
     FirebaseMessaging.onMessageOpenedApp.listen((m) => openForType(m.data['type'] as String?));
@@ -372,14 +395,9 @@ class NotificationService {
           [data['pickup'], data['destination']].where((s) => s != null).join(' → ');
       if ((title == null || title.isEmpty) && body.isEmpty) return;
 
-      // Native push sound doesn't play while the app is foregrounded, so
-      // play the matching local asset explicitly. data.sound is sent by
-      // the backend; fall back to the type map if it's missing.
-      final soundAsset = data['sound'] as String? ?? _typeSounds[type]?.asset;
-      if (soundAsset != null) {
-        _audioPlayer.play(AssetSource('sounds/$soundAsset.wav'));
-      }
-
+      // Sound comes from the notification shown below (its Android channel /
+      // iOS sound). A booking is silent here: its request card rings in a
+      // loop (BookingRinger) — a second sound on top would just clash.
       if (type == 'ride_requested' || type == 'delivery_requested') {
         showRideRequest(
           passengerName: data['passenger_name'] as String? ?? l10n.trNewRequest,
@@ -387,7 +405,7 @@ class NotificationService {
           destination:   data['destination'] as String? ?? '',
           fare:          data['fare'] as String? ?? '',
         );
-      } else if (type == 'ride_accepted' || type == 'delivery_accepted') {
+      } else if (_typeSounds[type]?.asset == 'accepted') {
         showRideAccepted(title: title ?? 'ROTEH', body: body);
       } else if (type != null && type.startsWith('shop_')) {
         showShopUpdate(title: title ?? 'ROTEH', body: body, type: type);
@@ -488,18 +506,19 @@ class NotificationService {
       '$passengerName • $pickup → $destination • $fare',
       NotificationDetails(
         android: AndroidNotificationDetails(
-          _bookingChannel.id,
-          _bookingChannel.name,
-          channelDescription: _bookingChannel.description,
-          importance: Importance.max,
+          _bookingInAppChannel.id,
+          _bookingInAppChannel.name,
+          channelDescription: _bookingInAppChannel.description,
+          importance: Importance.high,
           priority: Priority.high,
+          playSound: false,
           icon: '@drawable/ic_notification',
           color: const Color(0xFF00D4AA),
         ),
         iOS: const DarwinNotificationDetails(
           presentAlert: true,
           presentBadge: true,
-          presentSound: true,
+          presentSound: false,
         ),
       ),
       payload: 'ride_request',
@@ -528,6 +547,7 @@ class NotificationService {
           presentAlert: true,
           presentBadge: true,
           presentSound: true,
+          sound: 'accepted.wav',
         ),
       ),
       payload: 'ride_accepted',
@@ -545,13 +565,19 @@ class NotificationService {
       body,
       NotificationDetails(
         android: AndroidNotificationDetails(
-          _rideChannel.id,
-          _rideChannel.name,
-          importance: Importance.defaultImportance,
-          priority: Priority.defaultPriority,
+          _generalChannel.id,
+          _generalChannel.name,
+          channelDescription: _generalChannel.description,
+          importance: Importance.high,
+          priority: Priority.high,
           icon: '@drawable/ic_notification',
+          color: const Color(0xFF00D4AA),
         ),
-        iOS: const DarwinNotificationDetails(),
+        iOS: const DarwinNotificationDetails(
+          presentAlert: true,
+          presentBadge: true,
+          presentSound: true,
+        ),
       ),
       payload: payload ?? 'trip_update',
     );

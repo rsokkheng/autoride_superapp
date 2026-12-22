@@ -14,6 +14,7 @@ import '../../providers/theme_provider.dart';
 import '../../widgets/common_widgets.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/api_service.dart';
+import '../../services/booking_ringer.dart';
 import '../../services/notification_service.dart';
 import '../../services/realtime_service.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart' show LatLng;
@@ -2101,6 +2102,7 @@ class _RideRequestCardState extends State<_RideRequestCard> {
   @override
   void initState() {
     super.initState();
+    BookingRinger.instance.start(this);
     _timer = Timer.periodic(const Duration(seconds: 1), (t) {
       if (!mounted) { t.cancel(); return; }
       if (_seconds <= 1) {
@@ -2116,10 +2118,12 @@ class _RideRequestCardState extends State<_RideRequestCard> {
   @override
   void dispose() {
     _timer?.cancel();
+    BookingRinger.instance.stop(this);
     super.dispose();
   }
 
   Future<void> _accept() async {
+    BookingRinger.instance.stop(this);
     if (_acting) return;
     _timer?.cancel();
     setState(() => _acting = true);
@@ -2330,6 +2334,7 @@ class _DeliveryRequestCardState extends State<_DeliveryRequestCard> {
   @override
   void initState() {
     super.initState();
+    BookingRinger.instance.start(this);
     _timer = Timer.periodic(const Duration(seconds: 1), (t) {
       if (!mounted) { t.cancel(); return; }
       if (_seconds <= 1) {
@@ -2345,10 +2350,12 @@ class _DeliveryRequestCardState extends State<_DeliveryRequestCard> {
   @override
   void dispose() {
     _timer?.cancel();
+    BookingRinger.instance.stop(this);
     super.dispose();
   }
 
   Future<void> _accept() async {
+    BookingRinger.instance.stop(this);
     if (_acting) return;
     _timer?.cancel();
     setState(() => _acting = true);
@@ -2603,6 +2610,7 @@ class _RentalRequestCardState extends State<_RentalRequestCard> {
   @override
   void initState() {
     super.initState();
+    BookingRinger.instance.start(this);
     _timer = Timer.periodic(const Duration(seconds: 1), (t) {
       if (!mounted) { t.cancel(); return; }
       if (_seconds <= 1) {
@@ -2618,12 +2626,14 @@ class _RentalRequestCardState extends State<_RentalRequestCard> {
   @override
   void dispose() {
     _timer?.cancel();
+    BookingRinger.instance.stop(this);
     super.dispose();
   }
 
   int get _id => ((widget.rental['id'] ?? widget.rental['rental_id']) as num?)?.toInt() ?? 0;
 
   Future<void> _accept() async {
+    BookingRinger.instance.stop(this);
     if (_acting) return;
     _timer?.cancel();
     setState(() => _acting = true);
