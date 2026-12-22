@@ -35,7 +35,7 @@ We do not sell personal information, and the app contains no advertising. Some p
 
 ## How long we keep it
 
-We keep account information while your account is open. When you delete your account we erase your name, email, phone number, photo, saved places and emergency contacts. Trip, delivery and payment records are kept for [RETENTION PERIOD] for accounting and legal reasons, no longer linked to your name. [CONFIRM: what happens to chat messages and driver documents.]
+We keep account information while your account is open. When you delete your account we erase your name, email, phone number, photo, saved places, emergency contacts, your chat conversations (including photos sent in them) and, for drivers, uploaded documents such as ID cards and licences. Trip, delivery and payment records are kept for [RETENTION PERIOD] for accounting and legal reasons, no longer linked to your name.
 
 ## Your choices
 
@@ -97,7 +97,7 @@ We will post changes here and announce important ones in the app.
 
 ## រយៈពេលរក្សាទុក
 
-យើងរក្សាព័ត៌មានគណនី ដរាបណាគណនីនៅបើក។ ពេលលុបគណនី យើងលុបឈ្មោះ អ៊ីមែល លេខទូរស័ព្ទ រូបថត ទីតាំងរក្សាទុក និងទំនាក់ទំនងបន្ទាន់។ កំណត់ត្រាដំណើរ ដឹកជញ្ជូន និងការបង់ប្រាក់ត្រូវរក្សាទុក [RETENTION PERIOD] សម្រាប់គណនេយ្យ និងច្បាប់ ដោយលែងភ្ជាប់ឈ្មោះអ្នក។ [បញ្ជាក់៖ សារឆាត និងឯកសារអ្នកបើកបរ]
+យើងរក្សាព័ត៌មានគណនី ដរាបណាគណនីនៅបើក។ ពេលលុបគណនី យើងលុបឈ្មោះ អ៊ីមែល លេខទូរស័ព្ទ រូបថត ទីតាំងរក្សាទុក ទំនាក់ទំនងបន្ទាន់ ការឆាត (រួមទាំងរូបភាពដែលបានផ្ញើ) និងសម្រាប់អ្នកបើកបរ ឯកសារដូចជាអត្តសញ្ញាណប័ណ្ណ និងប័ណ្ណបើកបរ។ កំណត់ត្រាដំណើរ ដឹកជញ្ជូន និងការបង់ប្រាក់ត្រូវរក្សាទុក [RETENTION PERIOD] សម្រាប់គណនេយ្យ និងច្បាប់ ដោយលែងភ្ជាប់ឈ្មោះអ្នក។
 
 ## ជម្រើសរបស់អ្នក
 

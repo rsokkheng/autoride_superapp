@@ -212,6 +212,7 @@ class _AdminNotificationsScreenState extends State<AdminNotificationsScreen> {
   'RENTAL_ORDER'    => (Icons.event_available_rounded, AppTheme.danger),
   'PAYMENT_SUCCESS' => (Icons.payments_rounded, AppTheme.accent),
   'ORDER_CANCELLED' => (Icons.block_rounded, AppTheme.warning),
+  'SOS_ALERT'       => (Icons.sos_rounded, AppTheme.danger),
   _                 => (Icons.notifications_rounded, AppTheme.accent),
 };
 
@@ -286,7 +287,12 @@ class _DetailSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (icon, color) = _style(n['type'] as String?);
-    final kind = n['order_kind'] == 'car_rental' ? AppLocalizations.of(context).trCarRental : AppLocalizations.of(context).trMarketplaceOrder;
+    final l = AppLocalizations.of(context);
+    final kind = switch (n['order_kind']) {
+      'car_rental'      => l.trCarRental,
+      'safety_incident' => l.safety,
+      _                 => l.trMarketplaceOrder,
+    };
     Widget row(String label, String? value) => value == null || value.isEmpty
         ? const SizedBox.shrink()
         : Padding(

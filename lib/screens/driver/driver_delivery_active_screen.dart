@@ -91,6 +91,7 @@ class _DriverDeliveryActiveScreenState
   RealtimeSubscription? _statusSub;
   bool                  _cancelHandled = false;
   DateTime? _lastBackendPush;
+  DateTime? _lastRouteFetch;
 
   // Map data
   final Set<Marker>   _markers   = {};
@@ -352,8 +353,15 @@ class _DriverDeliveryActiveScreenState
       ..forward(from: 0);
 
     _pushLocationToBackend(position);
-    // No route drawing while the map is off screen — refetched on resume.
-    if (LocationService.instance.inForeground) _fetchLiveRoute(pos);
+    // Routes API is billed per call: at most every 15 s (a 5 m GPS filter
+    // fired it every few seconds), and not while the map is off screen —
+    // it is refetched on resume and on every phase change.
+    final now = DateTime.now();
+    if (LocationService.instance.inForeground &&
+        (_lastRouteFetch == null || now.difference(_lastRouteFetch!).inSeconds >= 15)) {
+      _lastRouteFetch = now;
+      _fetchLiveRoute(pos);
+    }
   }
 
   void _onMarkerAnimTick() {
