@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../services/api_service.dart';
 import '../../theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
@@ -515,7 +516,7 @@ class _AdminDriverDetailScreenState extends State<AdminDriverDetailScreen> {
                                 if (url != null) ...[
                                   const SizedBox(height: 8),
                                   GestureDetector(
-                                    onTap: () { /* open image viewer */ },
+                                    onTap: () => _openDocument(context, url),
                                     child: Container(
                                       height: 110,
                                       width: double.infinity,
@@ -677,4 +678,37 @@ class _StatusBadge extends StatelessWidget {
       child: Text(label, style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.w700)),
     );
   }
+}
+
+/// Documents come as signed links valid for an hour: PDFs open outside the
+/// app, images in a zoomable viewer.
+Future<void> _openDocument(BuildContext context, String url) async {
+  final path = Uri.tryParse(url)?.path.toLowerCase() ?? '';
+  if (path.endsWith('.pdf')) {
+    await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+    return;
+  }
+  if (!context.mounted) return;
+  await showDialog<void>(
+    context: context,
+    builder: (ctx) => Dialog(
+      backgroundColor: Colors.black,
+      insetPadding: const EdgeInsets.all(12),
+      child: Stack(children: [
+        InteractiveViewer(
+          maxScale: 5,
+          child: Center(child: Image.network(url,
+              loadingBuilder: (_, child, p) => p == null ? child
+                  : const Padding(padding: EdgeInsets.all(40), child: CircularProgressIndicator(color: Colors.white)),
+              errorBuilder: (_, __, ___) => const Padding(padding: EdgeInsets.all(40),
+                  child: Icon(Icons.broken_image_outlined, color: Colors.white54, size: 48)))),
+        ),
+        Positioned(top: 4, right: 4, child: IconButton(
+          icon: const Icon(Icons.close, color: Colors.white),
+          tooltip: AppLocalizations.of(ctx).close,
+          onPressed: () => Navigator.pop(ctx),
+        )),
+      ]),
+    ),
+  );
 }
