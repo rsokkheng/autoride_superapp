@@ -137,7 +137,7 @@ class _DeliveryScreenState extends State<DeliveryScreen> {
         return;
       } else {
         final pos = await Geolocator.getCurrentPosition(
-          desiredAccuracy: LocationAccuracy.high,
+          desiredAccuracy: LocationAccuracy.high, forceAndroidLocationManager: true,
         ).timeout(const Duration(seconds: 15));
         if (!mounted) return;
         final gpsLatLng = LatLng(pos.latitude, pos.longitude);

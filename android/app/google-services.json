@@ -108,11 +108,11 @@
       },
       "oauth_client": [
         {
-          "client_id": "302191973529-4159p88vb5tupd44ch6j7jsdl6tftvun.apps.googleusercontent.com",
+          "client_id": "302191973529-mipee2kng71af2sofnoot4oqgp51srlc.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "kh.com.finvest.roteh",
-            "certificate_hash": "29f577b29edd2571c24d56b713b8fadefd966034"
+            "certificate_hash": "9a7157804c217c2def80f707b2c32d014aef7706"
           }
         },
         {

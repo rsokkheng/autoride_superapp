@@ -113,4 +113,4 @@ Play Console → App content → Foreground service permissions → **Location**
 - [ ] Firebase៖ SHA របស់ debug, upload និង Play App Signing
 - [ ] Google Maps keys ត្រូវបានកំណត់តាមកម្មវិធី
 - [ ] បង្កើនលេខ version ក្នុង `pubspec.yaml` រាល់ពេល upload
-- [ ] រូបថតអេក្រង់ iPhone, iPad (កម្មវិធីគាំទ្រ iPad) និង Android
+- [ ] រូបថតអេក្រង់ iPhone (6.9"), និង Android (ទូរស័ព្ទ ២-៨ សន្លឹក) + Feature graphic 1024×500 សម្រាប់ Play

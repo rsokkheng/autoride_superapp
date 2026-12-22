@@ -765,7 +765,7 @@ class _TripTrackingScreenState extends State<TripTrackingScreen>
   Future<void> _goToMyLocation() async {
     try {
       final pos = await Geolocator.getCurrentPosition(
-          desiredAccuracy: LocationAccuracy.high);
+          desiredAccuracy: LocationAccuracy.high, forceAndroidLocationManager: true);
       _mapController?.animateCamera(
           CameraUpdate.newLatLng(LatLng(pos.latitude, pos.longitude)));
     } catch (_) {}

@@ -832,7 +832,7 @@ class _DriverDashboardState extends State<_DriverDashboard>
       double? lat, lng;
       try {
         final pos = await Geolocator.getCurrentPosition(
-          desiredAccuracy: LocationAccuracy.low,
+          desiredAccuracy: LocationAccuracy.low, forceAndroidLocationManager: true,
         );
         lat = pos.latitude;
         lng = pos.longitude;

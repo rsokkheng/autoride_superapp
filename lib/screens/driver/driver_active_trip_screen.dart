@@ -1162,13 +1162,13 @@ class _DriverActiveTripScreenState extends State<DriverActiveTripScreen>
     if (pos == null) {
       try {
         final fresh = await Geolocator.getCurrentPosition(
-                desiredAccuracy: LocationAccuracy.high)
+                desiredAccuracy: LocationAccuracy.high, forceAndroidLocationManager: true)
             .timeout(const Duration(seconds: 8));
         pos = LatLng(fresh.latitude, fresh.longitude);
       } catch (_) {
         try {
           final fresh = await Geolocator.getCurrentPosition(
-                  desiredAccuracy: LocationAccuracy.medium)
+                  desiredAccuracy: LocationAccuracy.medium, forceAndroidLocationManager: true)
               .timeout(const Duration(seconds: 15));
           pos = LatLng(fresh.latitude, fresh.longitude);
         } catch (e2, s) {

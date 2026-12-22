@@ -152,7 +152,7 @@ class _ChargingStationsScreenState extends State<ChargingStationsScreen> {
         await Geolocator.requestPermission();
       }
       final pos = await Geolocator.getCurrentPosition(
-          desiredAccuracy: LocationAccuracy.low)
+          desiredAccuracy: LocationAccuracy.low, forceAndroidLocationManager: true)
           .timeout(const Duration(seconds: 5));
       // Reject a fix outside Cambodia — a stale cached position or a mock
       // location (common on emulators/simulators) should not silently

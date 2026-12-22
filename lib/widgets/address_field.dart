@@ -215,7 +215,7 @@ class _PickerSheetState extends State<_PickerSheet>
       }
       if (perm == LocationPermission.deniedForever) return null;
       final pos = await Geolocator.getCurrentPosition(
-          desiredAccuracy: LocationAccuracy.high);
+          desiredAccuracy: LocationAccuracy.high, forceAndroidLocationManager: true);
       return LatLng(pos.latitude, pos.longitude);
     } catch (_) {
       return null;

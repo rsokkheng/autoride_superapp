@@ -249,7 +249,7 @@ class _HomeTabState extends State<_HomeTab> with RouteAware, WidgetsBindingObser
       try {
         final pos = await Geolocator.getLastKnownPosition() ??
             await Geolocator.getCurrentPosition(
-              desiredAccuracy: LocationAccuracy.low,
+              desiredAccuracy: LocationAccuracy.low, forceAndroidLocationManager: true,
             );
         lat = pos.latitude;
         lng = pos.longitude;

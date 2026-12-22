@@ -585,7 +585,7 @@ class _RideBookingScreenState extends State<RideBookingScreen> {
       try {
         final pos = await Geolocator.getLastKnownPosition() ??
             await Geolocator.getCurrentPosition(
-              desiredAccuracy: LocationAccuracy.low,
+              desiredAccuracy: LocationAccuracy.low, forceAndroidLocationManager: true,
             );
         lat = pos.latitude;
         lng = pos.longitude;
@@ -713,7 +713,7 @@ class _RideBookingScreenState extends State<RideBookingScreen> {
 
       // Upgrade to accurate current position.
       final pos = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
+        desiredAccuracy: LocationAccuracy.high, forceAndroidLocationManager: true,
       ).timeout(const Duration(seconds: 15));
       if (!mounted) return;
       final latLng = LatLng(pos.latitude, pos.longitude);
