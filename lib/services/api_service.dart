@@ -3409,35 +3409,6 @@ class ApiService {
 
   // Primary: GET /rides/{id}/conversation — direct ride → conversation link.
   // Returns null (does NOT throw) when the endpoint 404s or the ride has no conversation yet.
-  static Future<ConversationModel?> getRideConversation(int rideId) async {
-    final token = await getToken();
-    if (token == null) return null;
-
-    final raw = await _rawGet('/rides/$rideId/conversation', token: token);
-
-    if (kDebugMode) {
-      debugPrint('[Chat] GET /rides/$rideId/conversation → ${raw.statusCode}');
-      debugPrint('[Chat] body: ${raw.body}');
-    }
-
-    if (raw.statusCode != 200) return null;
-
-    final Map<String, dynamic> body;
-    try {
-      body = jsonDecode(raw.body) as Map<String, dynamic>;
-    } catch (_) {
-      return null;
-    }
-
-    try {
-      final data    = (body['data'] as Map<String, dynamic>?) ?? body;
-      final convJson = data['conversation'] as Map<String, dynamic>? ?? data;
-      return ConversationModel.fromJson(convJson);
-    } catch (_) {
-      return null;
-    }
-  }
-
   // Fallback: GET /chats → match by the other party's ID.
   static Future<ConversationModel?> findRideConversation({
     int? withDriverId,
@@ -5499,44 +5470,6 @@ class ApiService {
     final token = await getToken();
     if (token == null) throw const ApiException('Not authenticated.', 401);
     final raw  = await _rawPatch('/admin/fares/$id', data, token: token);
-    if (raw.statusCode == 200) return;
-    final body = jsonDecode(raw.body) as Map<String, dynamic>;
-    throw ApiException(body['message'] as String? ?? 'Update failed.', raw.statusCode);
-  }
-
-  static Future<Map<String, dynamic>> createAdminFareRule(Map<String, dynamic> data) async {
-    final token = await getToken();
-    if (token == null) throw const ApiException('Not authenticated.', 401);
-    final raw  = await _rawPost('/admin/fares', data, token: token);
-    final body = jsonDecode(raw.body) as Map<String, dynamic>;
-    if (raw.statusCode == 200 || raw.statusCode == 201) return body['data'] as Map<String, dynamic>? ?? body;
-    throw ApiException(body['message'] as String? ?? 'Create failed.', raw.statusCode);
-  }
-
-  static Future<void> deleteAdminFareRule(int id) async {
-    final token = await getToken();
-    if (token == null) throw const ApiException('Not authenticated.', 401);
-    final raw  = await _rawDelete('/admin/fares/$id', token: token);
-    if (raw.statusCode == 200 || raw.statusCode == 204) return;
-    final body = jsonDecode(raw.body) as Map<String, dynamic>;
-    throw ApiException(body['message'] as String? ?? 'Delete failed.', raw.statusCode);
-  }
-
-  // ── Admin — Surge settings ────────────────────────────────────────────────
-
-  static Future<Map<String, dynamic>> getAdminSurgeSettings() async {
-    final token = await getToken();
-    if (token == null) throw const ApiException('Not authenticated.', 401);
-    final raw  = await _rawGet('/admin/surge', token: token);
-    final body = jsonDecode(raw.body) as Map<String, dynamic>;
-    if (raw.statusCode == 200) return body['data'] as Map<String, dynamic>? ?? body;
-    throw ApiException(body['message'] as String? ?? 'Failed.', raw.statusCode);
-  }
-
-  static Future<void> updateAdminSurgeSettings(Map<String, dynamic> data) async {
-    final token = await getToken();
-    if (token == null) throw const ApiException('Not authenticated.', 401);
-    final raw  = await _rawPost('/admin/surge', data, token: token);
     if (raw.statusCode == 200) return;
     final body = jsonDecode(raw.body) as Map<String, dynamic>;
     throw ApiException(body['message'] as String? ?? 'Update failed.', raw.statusCode);

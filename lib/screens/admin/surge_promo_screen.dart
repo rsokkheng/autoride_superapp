@@ -597,7 +597,9 @@ class _PromoTile extends StatelessWidget {
                     fontFamily: 'monospace', letterSpacing: 2)),
             const SizedBox(height: 4),
             Row(children: [
-              Text(AppLocalizations.of(context).trAmountOff(AppTheme.khr(discount is int ? discount : (discount as num).toInt())),
+              Text(AppLocalizations.of(context).trAmountOff(promo['type'] == 'percent'
+                  ? '${(discount as num).toInt()}%'
+                  : AppTheme.khr(discount is int ? discount : (discount as num).toInt())),
                   style: TextStyle(color: context.appTextPrimary, fontSize: 12)),
               Text(' · ', style: TextStyle(color: context.appTextSecondary)),
               Text(AppLocalizations.of(context).trUsesLeft(usesLeft),

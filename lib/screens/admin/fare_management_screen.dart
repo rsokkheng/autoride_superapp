@@ -34,7 +34,7 @@ class _FareManagementScreenState extends State<FareManagementScreen> {
     }
   }
 
-  void _showEditSheet({Map<String, dynamic>? rule}) {
+  void _showEditSheet({required Map<String, dynamic> rule}) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -51,43 +51,6 @@ class _FareManagementScreenState extends State<FareManagementScreen> {
     );
   }
 
-  Future<void> _delete(Map<String, dynamic> rule) async {
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: context.appSurface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text(AppLocalizations.of(context).trDeleteFareRule,
-            style: TextStyle(color: context.appTextPrimary, fontWeight: FontWeight.w700)),
-        content: Text(
-          'Delete fare rule for "${rule['vehicle_type'] ?? rule['name'] ?? AppLocalizations.of(context).trThisVehicle}"?',
-          style: TextStyle(color: context.appTextSecondary),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false),
-              child: Text(AppLocalizations.of(context).cancel, style: TextStyle(color: context.appTextSecondary))),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: ElevatedButton.styleFrom(backgroundColor: AppTheme.danger),
-            child: Text(AppLocalizations.of(context).trDelete),
-          ),
-        ],
-      ),
-    );
-    if (confirm != true || !mounted) return;
-    try {
-      await ApiService.deleteAdminFareRule(rule['id'] as int);
-      _load();
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(e.toString()),
-        backgroundColor: AppTheme.danger,
-        behavior: SnackBarBehavior.floating,
-      ));
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -97,13 +60,6 @@ class _FareManagementScreenState extends State<FareManagementScreen> {
         actions: [
           IconButton(icon: Icon(Icons.refresh), onPressed: _load),
         ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _showEditSheet(),
-        backgroundColor: AppTheme.accent,
-        icon: Icon(Icons.add, color: Colors.white),
-        label: Text(AppLocalizations.of(context).trAddRule,
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
       ),
       body: _loading
           ? Center(child: CircularProgressIndicator(color: AppTheme.accent))
@@ -132,7 +88,6 @@ class _FareManagementScreenState extends State<FareManagementScreen> {
                           itemBuilder: (_, i) => _FareTile(
                             rule: _rules[i],
                             onEdit: () => _showEditSheet(rule: _rules[i]),
-                            onDelete: () => _delete(_rules[i]),
                           ),
                         ),
                 ),
@@ -143,19 +98,11 @@ class _FareManagementScreenState extends State<FareManagementScreen> {
 class _FareTile extends StatelessWidget {
   final Map<String, dynamic> rule;
   final VoidCallback onEdit;
-  final VoidCallback onDelete;
 
-  const _FareTile({required this.rule, required this.onEdit, required this.onDelete});
+  const _FareTile({required this.rule, required this.onEdit});
 
-  String _vehicleLabel() {
-    switch ((rule['vehicle_type'] as String? ?? '').toLowerCase()) {
-      case 'car':     return 'Car';
-      case 'bike':    return 'Bike';
-      case 'tuk_tuk': return 'Tuk-Tuk';
-      case 'van':     return 'Van';
-      default:        return rule['vehicle_type'] as String? ?? rule['name'] as String? ?? 'Unknown';
-    }
-  }
+  String _vehicleLabel() =>
+      rule['name'] as String? ?? rule['vehicle_type'] as String? ?? '—';
 
   IconData _vehicleIcon() {
     switch ((rule['vehicle_type'] as String? ?? '').toLowerCase()) {
@@ -220,10 +167,6 @@ class _FareTile extends StatelessWidget {
             icon: Icon(Icons.edit_outlined, color: AppTheme.accent, size: 20),
             onPressed: onEdit,
           ),
-          IconButton(
-            icon: Icon(Icons.delete_outline, color: AppTheme.danger, size: 20),
-            onPressed: onDelete,
-          ),
         ]),
         SizedBox(height: 12),
         Divider(height: 1, color: context.appCardBg),
@@ -258,13 +201,15 @@ class _FareStat extends StatelessWidget {
   }
 }
 
-// ── Edit / Create sheet ───────────────────────────────────────────────────────
+// ── Edit sheet ────────────────────────────────────────────────────────────────
+// Prices of an existing vehicle type. Vehicle types themselves (name, icon,
+// capacity) are added and removed on the web admin.
 
 class _FareEditSheet extends StatefulWidget {
-  final Map<String, dynamic>? rule;
+  final Map<String, dynamic> rule;
   final VoidCallback onSaved;
 
-  const _FareEditSheet({this.rule, required this.onSaved});
+  const _FareEditSheet({required this.rule, required this.onSaved});
 
   @override
   State<_FareEditSheet> createState() => _FareEditSheetState();
@@ -274,23 +219,17 @@ class _FareEditSheetState extends State<_FareEditSheet> {
   final _baseCtrl = TextEditingController();
   final _perKmCtrl = TextEditingController();
   final _minCtrl = TextEditingController();
-  String _vehicleType = 'car';
   bool _active = true;
   bool _submitting = false;
-
-  static const _vehicleTypes = ['car', 'bike', 'tuk_tuk', 'van'];
 
   @override
   void initState() {
     super.initState();
     final r = widget.rule;
-    if (r != null) {
-      _vehicleType = r['vehicle_type'] as String? ?? 'car';
-      _baseCtrl.text = (r['base_fare'] ?? r['base_fare_khr'] ?? '').toString();
-      _perKmCtrl.text = (r['per_km'] ?? r['per_km_khr'] ?? '').toString();
-      _minCtrl.text = (r['minimum_fare'] ?? r['min_fare'] ?? '').toString();
-      _active = r['is_active'] as bool? ?? true;
-    }
+    _baseCtrl.text = (r['base_fare'] ?? r['base_fare_khr'] ?? '').toString();
+    _perKmCtrl.text = (r['per_km'] ?? r['per_km_khr'] ?? '').toString();
+    _minCtrl.text = (r['minimum_fare'] ?? r['min_fare'] ?? '').toString();
+    _active = r['is_active'] as bool? ?? true;
   }
 
   @override
@@ -316,7 +255,6 @@ class _FareEditSheetState extends State<_FareEditSheet> {
 
     setState(() => _submitting = true);
     final data = {
-      'vehicle_type': _vehicleType,
       'base_fare': base,
       'per_km': perKm,
       'minimum_fare': min,
@@ -324,11 +262,7 @@ class _FareEditSheetState extends State<_FareEditSheet> {
     };
 
     try {
-      if (widget.rule != null) {
-        await ApiService.updateAdminFareRule(widget.rule!['id'] as int, data);
-      } else {
-        await ApiService.createAdminFareRule(data);
-      }
+      await ApiService.updateAdminFareRule(widget.rule['id'] as int, data);
       if (!mounted) return;
       widget.onSaved();
     } on ApiException catch (e) {
@@ -363,31 +297,10 @@ class _FareEditSheetState extends State<_FareEditSheet> {
                   borderRadius: BorderRadius.circular(2)))),
           SizedBox(height: 20),
 
-          Text(widget.rule != null ? AppLocalizations.of(context).trEditFareRule : AppLocalizations.of(context).trNewFareRule,
+          Text('${AppLocalizations.of(context).trEditFareRule} · ${widget.rule['name'] ?? widget.rule['vehicle_type'] ?? ''}',
               style: TextStyle(color: context.appTextPrimary,
                   fontSize: 18, fontWeight: FontWeight.w800)),
           SizedBox(height: 20),
-
-          // Vehicle type chips
-          Text(AppLocalizations.of(context).vehicleType,
-              style: TextStyle(color: context.appTextSecondary,
-                  fontSize: 12, fontWeight: FontWeight.w600)),
-          const SizedBox(height: 8),
-          Wrap(spacing: 8, children: _vehicleTypes.map((t) {
-            final selected = _vehicleType == t;
-            return ChoiceChip(
-              label: Text(t.replaceAll('_', '-').toUpperCase()),
-              selected: selected,
-              onSelected: (_) => setState(() => _vehicleType = t),
-              selectedColor: AppTheme.accent,
-              backgroundColor: context.appCardBg,
-              labelStyle: TextStyle(
-                  color: selected ? Colors.white : context.appTextPrimary,
-                  fontWeight: FontWeight.w600, fontSize: 12),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-              side: BorderSide.none,
-            );
-          }).toList()),
 
           SizedBox(height: 16),
           _Input(controller: _baseCtrl, label: AppLocalizations.of(context).trBaseFareKhr, hint: 'e.g. 2000'),
@@ -413,7 +326,7 @@ class _FareEditSheetState extends State<_FareEditSheet> {
               child: _submitting
                   ? const SizedBox(width: 22, height: 22,
                       child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5))
-                  : Text(widget.rule != null ? AppLocalizations.of(context).trSaveChanges : AppLocalizations.of(context).trCreateRule),
+                  : Text(AppLocalizations.of(context).trSaveChanges),
             ),
           ),
         ]),
