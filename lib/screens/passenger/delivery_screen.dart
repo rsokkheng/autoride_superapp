@@ -16,6 +16,7 @@ import '../../services/location_service.dart';
 import '../../utils/app_log.dart';
 import '../../utils/location_display.dart';
 import 'delivery_tracking_screen.dart';
+import '../../utils/feature_flags.dart';
 
 const _kPickerSW     = LatLng(10.4, 102.3);
 const _kPickerNE     = LatLng(14.7, 107.6);
@@ -692,7 +693,7 @@ class _DeliveryScreenState extends State<DeliveryScreen> {
       SizedBox(height: 20),
 
       // Schedule toggle
-      Row(children: [
+      if (FeatureFlags.scheduledBookings) Row(children: [
         Text(AppLocalizations.of(context).scheduleDelivery,
             style: TextStyle(color: context.appTextPrimary, fontSize: 15, fontWeight: FontWeight.w600)),
         const Spacer(),
@@ -931,7 +932,7 @@ class _DeliveryScreenState extends State<DeliveryScreen> {
 
       // ── Moving date ───────────────────────────────────────────────────────
       SizedBox(height: 14),
-      Row(children: [
+      if (FeatureFlags.scheduledBookings) Row(children: [
         Text(AppLocalizations.of(context).scheduleMovingDate,
             style: TextStyle(color: context.appTextPrimary, fontSize: 15, fontWeight: FontWeight.w600)),
         Spacer(),

@@ -39,7 +39,6 @@ import 'driver_missions_screen.dart';
 import 'driver_history_screen.dart';
 import 'driver_missed_requests_screen.dart';
 import 'driver_earnings_screen.dart';
-import 'helmet_check_screen.dart';
 import '../../widgets/delete_account_dialog.dart';
 import '../../widgets/wallet_txn_tile.dart';
 import 'driver_transactions_screen.dart';
@@ -3547,7 +3546,6 @@ class _DriverProfileState extends State<_DriverProfile> {
                   await Navigator.push(context, MaterialPageRoute(builder: (_) => const WalletScreen()));
                   widget.onWalletChanged?.call();
                 }, false),
-                (l.helmetCheck,    Icons.security_rounded,         () => Navigator.push(context, MaterialPageRoute(builder: (_) => const HelmetCheckScreen())), false),
                 (l.safetySettings,  Icons.shield_outlined,          () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SafetyScreen())),  false),
                 (l.tripHistory,     Icons.history_outlined,         () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DriverHistoryScreen())), false),
                 (l.deleteAccountLabel, Icons.delete_forever_outlined, () => confirmAndDeleteAccount(context), true),

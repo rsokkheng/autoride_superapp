@@ -860,8 +860,6 @@ class AppLocalizations {
       'paywayRef': 'Reference',
       'paywayPaidTitle': 'Payment received',
       'paywayPaidBody': '{amount} has been added to your ROTEH Pay wallet.',
-      'helmetConfidence': 'Confidence: {value}',
-      'helmetCheckFailed': 'Could not check the photo. Please try again.',
       'txStatusPending': 'Pending',
       'txStatusProcessing': 'Processing',
       'txStatusFailed': 'Failed',
@@ -1107,7 +1105,6 @@ class AppLocalizations {
       'missions': 'Missions',
       'myEarnings': 'My Earnings',
       'topUpWallet': 'Top Up Wallet',
-      'helmetCheck': 'Helmet Check',
       'switchToPassengerMode': 'Switch to Passenger Mode',
       'darkMode': 'Dark Mode',
       'rideLabel': 'Ride',
@@ -1613,16 +1610,12 @@ class AppLocalizations {
       // ── helmet_check_screen ──
       'chooseFromGallery': 'Choose from Gallery',
       'gallery': 'Gallery',
-      'pleaseWearAHelmetBefore': 'Please wear a helmet before starting your trip.',
       'retake': 'Retake',
       'takePhoto': 'Take Photo',
       'tapToUploadPhoto': 'Tap to upload photo',
-      'uploadAPhotoToVerify': 'Upload a photo to verify that a helmet is being worn correctly.',
       // ── helmet_check_screen messages ──
       'checkHelmet': 'Check Helmet',
       'checking': 'Checking…',
-      'helmetDetected': 'Helmet Detected!',
-      'noHelmetDetected': 'No Helmet Detected',
       // ── driver_withdrawal_screen ──
       'amountKhr': 'Amount (KHR)',
       'bankNameOptional': 'Bank Name (optional)',
@@ -3309,8 +3302,6 @@ class AppLocalizations {
       'paywayRef': 'លេខយោង',
       'paywayPaidTitle': 'បានទទួលការបង់ប្រាក់',
       'paywayPaidBody': 'បានបញ្ចូល {amount} ទៅក្នុងកាបូប ROTEH Pay របស់អ្នក។',
-      'helmetConfidence': 'ភាពជាក់លាក់៖ {value}',
-      'helmetCheckFailed': 'មិនអាចពិនិត្យរូបថតបានទេ។ សូមព្យាយាមម្តងទៀត។',
       'txStatusPending': 'កំពុងរង់ចាំ',
       'txStatusProcessing': 'កំពុងដំណើរការ',
       'txStatusFailed': 'បរាជ័យ',
@@ -3559,7 +3550,6 @@ class AppLocalizations {
       'missions': 'បេសកកម្ម',
       'myEarnings': 'ចំណូលរបស់ខ្ញុំ',
       'topUpWallet': 'បញ្ចូលប្រាក់ក្នុងកាបូប',
-      'helmetCheck': 'ពិនិត្យមួកសុវត្ថិភាព',
       'switchToPassengerMode': 'ប្តូរទៅជាអ្នកដំណើរ',
       'darkMode': 'ម៉ូតងងឹត',
       'rideLabel': 'ដំណើរ',
@@ -4066,16 +4056,12 @@ class AppLocalizations {
       // ── helmet_check_screen ──
       'chooseFromGallery': 'ជ្រើសរើសចេញពីរូបភាព',
       'gallery': 'រូបភាព',
-      'pleaseWearAHelmetBefore': 'សូមពាក់មួកសុវត្ថិភាពមុននឹងចេញដំណើរ',
       'retake': 'ថតម្តងទៀត',
       'takePhoto': 'ថតរូប',
       'tapToUploadPhoto': 'ចុចដើម្បី upload រូប',
-      'uploadAPhotoToVerify': 'Upload រូបថតដើម្បីបញ្ជាក់ថាបានពាក់មួកសុវត្ថិភាពត្រឹមត្រូវហើយ',
       // ── helmet_check_screen messages ──
       'checkHelmet': 'ឆែកមួកសុវត្ថិភាព',
       'checking': 'កំពុងពិនិត្យ…',
-      'helmetDetected': 'មានមួកសុវត្ថីភាពត្រឹមត្រូវ!',
-      'noHelmetDetected': 'មិនអាចចាប់បានមួកសុវត្ថិភាព',
       // ── driver_withdrawal_screen ──
       'amountKhr': 'ចំនួន (រៀល)',
       'bankNameOptional': 'ឈ្មោះធនាគារ (មិនតម្រូវ)',
@@ -5761,8 +5747,6 @@ class AppLocalizations {
       'paywayRef': '参考号',
       'paywayPaidTitle': '已收到付款',
       'paywayPaidBody': '{amount} 已存入您的 ROTEH Pay 钱包。',
-      'helmetConfidence': '置信度：{value}',
-      'helmetCheckFailed': '无法检测照片，请重试。',
       'txStatusPending': '待处理',
       'txStatusProcessing': '处理中',
       'txStatusFailed': '失败',
@@ -6011,7 +5995,6 @@ class AppLocalizations {
       'missions': '任务',
       'myEarnings': '我的收入',
       'topUpWallet': '钱包充值',
-      'helmetCheck': '头盔检查',
       'switchToPassengerMode': '切换到乘客模式',
       'darkMode': '深色模式',
       'rideLabel': '行程',
@@ -6517,16 +6500,12 @@ class AppLocalizations {
       // ── helmet_check_screen ──
       'chooseFromGallery': '从图库选择',
       'gallery': '图库',
-      'pleaseWearAHelmetBefore': '开始行程前请佩戴头盔。',
       'retake': '重拍',
       'takePhoto': '拍照',
       'tapToUploadPhoto': '点击上传照片',
-      'uploadAPhotoToVerify': '上传照片以验证头盔是否正确佩戴',
       // ── helmet_check_screen messages ──
       'checkHelmet': '检查头盔',
       'checking': '检查中…',
-      'helmetDetected': '检测到头盔！',
-      'noHelmetDetected': '未检测到头盔 !',
       // ── driver_withdrawal_screen ──
       'amountKhr': '金额（瑞尔）',
       'bankNameOptional': '银行名称（可选）',
@@ -8214,8 +8193,6 @@ class AppLocalizations {
   String get paywayRef => tr('paywayRef');
   String get paywayPaidTitle => tr('paywayPaidTitle');
   String paywayPaidBody(String amount) => _fill('paywayPaidBody', {'amount': amount});
-  String helmetConfidence(String value) => _fill('helmetConfidence', {'value': value});
-  String get helmetCheckFailed => tr('helmetCheckFailed');
   String get txStatusPending => tr('txStatusPending');
   String get txStatusProcessing => tr('txStatusProcessing');
   String get txStatusFailed => tr('txStatusFailed');
@@ -8489,7 +8466,6 @@ class AppLocalizations {
   String get missions => tr('missions');
   String get myEarnings => tr('myEarnings');
   String get topUpWallet => tr('topUpWallet');
-  String get helmetCheck => tr('helmetCheck');
   String get switchToPassengerMode => tr('switchToPassengerMode');
   String get darkMode => tr('darkMode');
   String get rideLabel => tr('rideLabel');
@@ -8996,16 +8972,12 @@ class AppLocalizations {
   // ── helmet_check_screen ──
   String get chooseFromGallery => tr('chooseFromGallery');
   String get gallery => tr('gallery');
-  String get pleaseWearAHelmetBefore => tr('pleaseWearAHelmetBefore');
   String get retake => tr('retake');
   String get takePhoto => tr('takePhoto');
   String get tapToUploadPhoto => tr('tapToUploadPhoto');
-  String get uploadAPhotoToVerify => tr('uploadAPhotoToVerify');
   // ── helmet_check_screen messages ──
   String get checkHelmet => tr('checkHelmet');
   String get checking => tr('checking');
-  String get helmetDetected => tr('helmetDetected');
-  String get noHelmetDetected => tr('noHelmetDetected');
   // ── driver_withdrawal_screen ──
   String get amountKhr => tr('amountKhr');
   String get bankNameOptional => tr('bankNameOptional');

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
 import '../../services/api_service.dart';
 import '../../l10n/app_localizations.dart';
+import '../../utils/feature_flags.dart';
 
 String _tierLabel(BuildContext context, String tier) {
   final l = AppLocalizations.of(context);
@@ -204,7 +205,7 @@ class _LoyaltyScreenState extends State<LoyaltyScreen> {
                     children: [
                       _buildHeader(),
                       const SizedBox(height: 16),
-                      _buildTierBenefits(),
+                      if (FeatureFlags.tierBenefits) _buildTierBenefits(),
                       const SizedBox(height: 16),
                       _buildHowToEarn(),
                       const SizedBox(height: 16),

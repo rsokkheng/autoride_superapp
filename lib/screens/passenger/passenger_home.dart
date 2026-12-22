@@ -37,6 +37,7 @@ import 'family_screen.dart';
 import 'subscription_screen.dart';
 import 'my_rentals_screen.dart';
 import 'package:autoride_superapp/widgets/delete_account_dialog.dart';
+import '../../utils/feature_flags.dart';
 
 class PassengerHomeScreen extends StatefulWidget {
   const PassengerHomeScreen({super.key});
@@ -881,9 +882,9 @@ class _ProfileTabState extends State<_ProfileTab> {
                     onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WalletScreen()))),
                 _ProfileMenuItem(icon: Icons.local_offer_outlined, label: l.promosVouchers,
                     onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PromoScreen()))),
-                _ProfileMenuItem(icon: Icons.calendar_month_outlined, label: l.scheduledRides,
+                if (FeatureFlags.scheduledBookings) _ProfileMenuItem(icon: Icons.calendar_month_outlined, label: l.scheduledRides,
                     onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ScheduledRidesScreen()))),
-                _ProfileMenuItem(icon: Icons.workspace_premium_rounded, label: l.subscriptionPlans,
+                if (FeatureFlags.subscriptions) _ProfileMenuItem(icon: Icons.workspace_premium_rounded, label: l.subscriptionPlans,
                     onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SubscriptionScreen()))),
                 _ProfileMenuItem(icon: Icons.star_outline, label: l.rotehRewards,
                     onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const LoyaltyScreen()))),

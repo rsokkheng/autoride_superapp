@@ -24,6 +24,7 @@ import 'promo_screen.dart';
 import 'wallet_screen.dart' show showTopUpSheet, TopUpStatusScreen;
 import 'saved_places_screen.dart';
 import '../../widgets/tablet_frame.dart';
+import '../../utils/feature_flags.dart';
 
 const _kCambodiaSW = LatLng(10.4, 102.3);
 const _kCambodiaNE = LatLng(14.7, 107.6);
@@ -3254,7 +3255,7 @@ class _RideBookingScreenState extends State<RideBookingScreen> {
               const SizedBox(height: 10),
 
               // Schedule toggle
-              Container(
+              if (FeatureFlags.scheduledBookings) Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
                 decoration: BoxDecoration(
                     color: context.appCardBg, borderRadius: BorderRadius.circular(12)),
@@ -3710,7 +3711,7 @@ class _RideBookingScreenState extends State<RideBookingScreen> {
               SizedBox(height: 10),
 
               // Schedule toggle
-              Container(
+              if (FeatureFlags.scheduledBookings) Container(
                 padding: EdgeInsets.symmetric(horizontal: 14, vertical: 4),
                 decoration: BoxDecoration(
                     color: context.appCardBg, borderRadius: BorderRadius.circular(12)),

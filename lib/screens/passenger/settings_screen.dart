@@ -11,6 +11,7 @@ import 'cancellation_policy_screen.dart';
 import 'accessibility_screen.dart';
 import 'safety_screen.dart';
 import 'notifications_screen.dart';
+import '../../utils/feature_flags.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -49,7 +50,7 @@ class SettingsScreen extends StatelessWidget {
             onTap: () => Navigator.push(context,
                 MaterialPageRoute(builder: (_) => const CancellationPolicyScreen())),
           ),
-          _SettingsTile(
+          if (FeatureFlags.accessibilitySettings) _SettingsTile(
             icon: Icons.accessibility_new_rounded,
             label: l.accessibilityTitle,
             onTap: () => Navigator.push(context,

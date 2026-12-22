@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import '../main.dart' show navigatorKey, appLocale;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
-import 'package:http_parser/http_parser.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
@@ -5312,36 +5311,6 @@ class ApiService {
     final body = jsonDecode(raw.body) as Map<String, dynamic>;
     if (raw.statusCode == 200) return (body['data'] as Map<String, dynamic>?) ?? body;
     throw ApiException(body['message'] as String? ?? 'Failed to get call token.', raw.statusCode);
-  }
-
-  // ── Helmet Detection ──────────────────────────────────────────────────────
-
-  static Future<Map<String, dynamic>> checkHelmet(List<int> imageBytes, String filename) async {
-    final token = await getToken();
-    if (token == null) throw const ApiException('Not authenticated.', 401);
-    final uri = Uri.parse('$_baseUrl/driver/helmet-check');
-    final request = http.MultipartRequest('POST', uri)
-      ..headers['Authorization'] = 'Bearer $token'
-      ..headers['Accept']        = 'application/json'
-      ..files.add(http.MultipartFile.fromBytes(
-        'image', imageBytes, filename: filename,
-        // "jpg" isn't a MIME subtype — the server expects image/jpeg.
-        contentType: MediaType('image', switch (filename.split('.').last.toLowerCase()) {
-          'png'  => 'png',
-          'webp' => 'webp',
-          _      => 'jpeg',
-        }),
-      ));
-    final streamed = await request.send().timeout(const Duration(seconds: 30));
-    final raw  = await http.Response.fromStream(streamed);
-    Map<String, dynamic> body;
-    try {
-      body = jsonDecode(raw.body) as Map<String, dynamic>;
-    } catch (_) {
-      body = const {}; // e.g. an HTML error page for a too-large upload
-    }
-    if (raw.statusCode == 200) return (body['data'] as Map<String, dynamic>?) ?? body;
-    throw ApiException(body['message'] as String? ?? l10n.helmetCheckFailed, raw.statusCode);
   }
 
   // ── Promotional Banners ────────────────────────────────────────────────────
