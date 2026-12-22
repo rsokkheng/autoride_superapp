@@ -28,6 +28,12 @@ class MainActivity : FlutterActivity() {
         super.attachBaseContext(newBase.createConfigurationContext(config))
     }
 
+    // Back on the first screen sends the app to the background instead of
+    // closing it, which would stop a driver's tracking. Needs
+    // enableOnBackInvokedCallback="false" in the manifest, or Android 16 closes
+    // the activity without asking.
+    override fun popSystemNavigator(): Boolean = moveTaskToBack(true)
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
 

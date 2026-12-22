@@ -2,6 +2,7 @@ import 'dart:async';
 import '../screens/auth/welcome_screen.dart';
 import 'package:flutter/material.dart';
 import '../services/api_service.dart';
+import '../services/location_service.dart';
 
 /// Force-logs-out the user after a period of no interaction, instead of the
 /// old behaviour of forcing logout on every 401 (see [ApiService]'s
@@ -51,6 +52,12 @@ class _IdleTimeoutWrapperState extends State<IdleTimeoutWrapper>
   void _resetActivity() => _lastActivity = DateTime.now();
 
   Future<void> _checkIdle() async {
+    // A driver who is online or on a job works with the phone locked or in
+    // another map app — that isn't idle.
+    if (LocationService.instance.isTracking) {
+      _resetActivity();
+      return;
+    }
     if (DateTime.now().difference(_lastActivity) < _idleTimeout) return;
 
     final token = await ApiService.getToken();

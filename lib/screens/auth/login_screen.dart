@@ -9,6 +9,8 @@ import '../../theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/guest_shop_button.dart';
 import '../../services/api_service.dart';
+import '../../services/apple_sign_in.dart';
+import '../../utils/app_log.dart';
 import '../../services/notification_service.dart';
 import '../../utils/phone_utils.dart';
 import '../../models/user_model.dart';
@@ -22,7 +24,7 @@ import 'account_switcher_screen.dart';
 import '../admin/admin_dashboard_screen.dart';
 
 /// Sign-in method to launch as soon as the screen opens (from WelcomeScreen).
-enum LoginStart { phone, google }
+enum LoginStart { phone, google, apple }
 
 class LoginScreen extends StatefulWidget {
   final LoginStart? start;
@@ -46,7 +48,11 @@ class _LoginScreenState extends State<LoginScreen> {
     if (start != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        start == LoginStart.phone ? _phoneLogin() : _googleLogin();
+        switch (start) {
+          case LoginStart.phone:  _phoneLogin();
+          case LoginStart.google: _googleLogin();
+          case LoginStart.apple:  _appleLogin();
+        }
       });
     }
   }
@@ -102,6 +108,26 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  Future<void> _appleLogin() async {
+    setState(() { _loading = true; _error = null; });
+    try {
+      final result = await AppleSignIn.signIn();
+      if (!mounted) return;
+      if (result == null) {
+        setState(() => _loading = false);
+        return;
+      }
+      await _saveAndNavigate(result.user, result.token);
+    } on ApiException catch (e) {
+      if (mounted) setState(() { _error = e.message; _loading = false; });
+    } catch (e, s) {
+      AppLog.e('Auth', 'Apple sign-in failed', e, s);
+      if (mounted) {
+        setState(() { _error = AppLocalizations.of(context).appleSignInFailed; _loading = false; });
+      }
+    }
+  }
+
   Future<void> _phoneLogin() async {
     await showModalBottomSheet(
       context: context,
@@ -117,6 +143,8 @@ class _LoginScreenState extends State<LoginScreen> {
     await AccountManager.save(SavedAccount(
       email: user.email, name: user.name, role: user.role, token: token,
     ));
+    // Same as password login: without it, push only starts at the next launch.
+    NotificationService.instance.initFcm();
     await _navigate(user);
   }
 

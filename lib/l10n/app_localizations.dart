@@ -970,6 +970,8 @@ class AppLocalizations {
       'orContinueWith': 'or continue with',
       'continueWithPhone': 'Continue with Phone',
       'continueWithGoogle': 'Continue with Google',
+      'continueWithApple': 'Continue with Apple',
+      'appleSignInFailed': 'Apple sign-in failed. Please try again.',
       'secureCheckoutNote': 'Secure checkout  •  Verify phone number when placing an order',
       'continueAsGuestSub': 'Buy or rent products without an account',
       'guestShoppingNotice': "You're shopping as a guest — orders are saved on this phone.",
@@ -2171,16 +2173,33 @@ class AppLocalizations {
       'referralTitle': 'Referral',
       'copiedExcl': 'Copied!',
       'shareAndEarn': 'Share & Earn',
-      'giveFriendsDiscountDesc': 'Give friends 10,000 ៛ off their first ride.\nYou earn 500 points per referral.',
       'yourReferralCode': 'Your Referral Code',
       'shareWithFriends': 'Share with Friends',
       'friendsReferred': 'Friends Referred',
-      'pointsEarnedLabel': 'Points Earned',
+      'pointsEarnedLabel': 'Total earned',
       'friendsWhoJoined': 'Friends Who Joined',
       'joinedPrefix': 'Joined',
       'joinRotehWithCodePrefix': 'Join ROTEH with my code:',
-      'get10000OffFirstRideSuffix': 'and get 10,000 ៛ off your first ride!',
       'downloadRotehNow': 'Download ROTEH now.',
+      'referralDesc': 'Earn {amount} in your wallet when a friend you invite completes their first ride. Your friend gets a welcome bonus too.',
+      'referralDescNoAmount': 'Earn a wallet bonus when a friend you invite completes their first ride. Your friend gets a welcome bonus too.',
+      'bglTitle': 'Location while you drive',
+      'bglBody': 'ROTEH collects your location while you are online or on a job, even when the app is in the background or the screen is locked. It is used to find nearby jobs, show passengers and senders where you are, and calculate fares.\n\nTracking stops when you go offline and your job is finished.',
+      'bglNotNow': 'Not now',
+      'bglAgree': 'Continue',
+      'bglSettings': 'Open settings',
+      'bglNeedTitle': 'Location needed',
+      'bglServiceOff': 'Location is turned off on this phone. Turn it on to receive jobs.',
+      'bglDenied': 'ROTEH is not allowed to use your location. Allow it in settings to receive jobs.',
+      'bglPrecise': 'Turn on Precise location for ROTEH in settings. Without it, pickups and fares will be wrong.',
+      'bglChannel': 'Driver location',
+      'bglOnlineTitle': 'You are online',
+      'bglOnlineText': 'Sharing your location to find nearby jobs',
+      'bglTripTitle': 'Job in progress',
+      'bglTripText': 'Sharing your live location until the job is done',
+      'referralWelcomeSuffix': 'and get a wallet bonus after your first ride!',
+      'privacyPolicy': 'Privacy Policy',
+      'termsOfService': 'Terms of Service',
       // ── safety_screen ──
       'safetyCenterTitle': 'Safety Center',
       'emergencySosLabel': 'Emergency SOS',
@@ -3403,6 +3422,8 @@ class AppLocalizations {
       'orContinueWith': 'ឬបន្តជាមួយ',
       'continueWithPhone': 'បន្តជាមួយលេខទូរស័ព្ទ',
       'continueWithGoogle': 'បន្តជាមួយ Google',
+      'continueWithApple': 'បន្តជាមួយ Apple',
+      'appleSignInFailed': 'ការចូលដោយ Apple មិនបានជោគជ័យ សូមព្យាយាមម្តងទៀត',
       'secureCheckoutNote': 'ការទូទាត់មានសុវត្ថិភាព  •  ផ្ទៀងផ្ទាត់លេខទូរស័ព្ទពេលបញ្ជាទិញ',
       'continueAsGuestSub': 'ទិញ ឬជួលផលិតផលដោយមិនចាំបាច់មានគណនី',
       'guestShoppingNotice': 'អ្នកកំពុងទិញជាភ្ញៀវ — ការបញ្ជាទិញត្រូវបានរក្សាទុកនៅលើទូរស័ព្ទនេះ',
@@ -4604,16 +4625,33 @@ class AppLocalizations {
       'referralTitle': 'ការណែនាំ',
       'copiedExcl': 'បានចម្លង!',
       'shareAndEarn': 'ចែករំលែក និងទទួលបាន',
-      'giveFriendsDiscountDesc': 'ផ្តល់ការបញ្ចុះតម្លៃ ១០.០០០ ៛ ដល់មិត្តភក្តិសម្រាប់ការធ្វើដំណើរដំបូងរបស់ពួកគេ\nអ្នកនឹងទទួលបាន ៥០០ ពិន្ទុសម្រាប់ការណែនាំម្នាក់ៗ',
       'yourReferralCode': 'កូដណែនាំរបស់អ្នក',
       'shareWithFriends': 'ចែករំលែកជាមួយមិត្តភក្តិ',
       'friendsReferred': 'មិត្តភក្តិដែលបានណែនាំ',
-      'pointsEarnedLabel': 'ពិន្ទុទទួលបាន',
+      'pointsEarnedLabel': 'ទទួលបានសរុប',
       'friendsWhoJoined': 'មិត្តភក្តិដែលបានចូលរួម',
       'joinedPrefix': 'បានចូលរួម',
       'joinRotehWithCodePrefix': 'ចូលរួម ROTEH ជាមួយកូដរបស់ខ្ញុំ៖',
-      'get10000OffFirstRideSuffix': 'ហើយទទួលបានការបញ្ចុះតម្លៃ ១០.០០០ ៛ លើការធ្វើដំណើរដំបូងរបស់អ្នក!',
       'downloadRotehNow': 'ទាញយក ROTEH ឥលូវនេះ',
+      'referralDesc': 'ទទួលបាន {amount} ក្នុងកាបូប ពេលមិត្តដែលអ្នកណែនាំបញ្ចប់ដំណើរដំបូង។ មិត្តរបស់អ្នកក៏ទទួលបានប្រាក់ស្វាគមន៍ដែរ។',
+      'referralDescNoAmount': 'ទទួលបានប្រាក់រង្វាន់ក្នុងកាបូប ពេលមិត្តដែលអ្នកណែនាំបញ្ចប់ដំណើរដំបូង។ មិត្តរបស់អ្នកក៏ទទួលបានប្រាក់ស្វាគមន៍ដែរ។',
+      'bglTitle': 'ទីតាំងពេលបើកបរ',
+      'bglBody': 'ROTEH ប្រមូលទីតាំងរបស់អ្នកពេលអ្នក Online ឬកំពុងធ្វើការ ទោះកម្មវិធីនៅ background ឬអេក្រង់ចាក់សោក៏ដោយ។ វាប្រើសម្រាប់ស្វែងរកការងារនៅជិត បង្ហាញទីតាំងអ្នកដល់អ្នកដំណើរ និងអ្នកផ្ញើ និងគណនាថ្លៃ។\n\nការតាមដានឈប់ពេលអ្នក Offline ហើយការងាររបស់អ្នកចប់។',
+      'bglNotNow': 'ពេលក្រោយ',
+      'bglAgree': 'បន្ត',
+      'bglSettings': 'បើកការកំណត់',
+      'bglNeedTitle': 'ត្រូវការទីតាំង',
+      'bglServiceOff': 'ទីតាំងត្រូវបានបិទលើទូរស័ព្ទនេះ។ សូមបើកវាដើម្បីទទួលការងារ។',
+      'bglDenied': 'ROTEH មិនទាន់មានសិទ្ធិប្រើទីតាំងទេ។ សូមអនុញ្ញាតក្នុងការកំណត់ដើម្បីទទួលការងារ។',
+      'bglPrecise': 'សូមបើក "ទីតាំងជាក់លាក់" (Precise) សម្រាប់ ROTEH ក្នុងការកំណត់។ បើគ្មានវា កន្លែងទទួល និងថ្លៃនឹងមិនត្រឹមត្រូវ។',
+      'bglChannel': 'ទីតាំងអ្នកបើកបរ',
+      'bglOnlineTitle': 'អ្នកកំពុង Online',
+      'bglOnlineText': 'កំពុងប្រើទីតាំងដើម្បីស្វែងរកការងារនៅជិត',
+      'bglTripTitle': 'កំពុងធ្វើការ',
+      'bglTripText': 'កំពុងចែករំលែកទីតាំងផ្ទាល់រហូតដល់ចប់ការងារ',
+      'referralWelcomeSuffix': 'ហើយទទួលបានប្រាក់រង្វាន់ក្នុងកាបូប ក្រោយដំណើរដំបូងរបស់អ្នក!',
+      'privacyPolicy': 'គោលការណ៍ឯកជនភាព',
+      'termsOfService': 'លក្ខខណ្ឌប្រើប្រាស់',
       // ── safety_screen ──
       'safetyCenterTitle': 'មជ្ឈមណ្ឌលសុវត្ថិភាព',
       'emergencySosLabel': 'SOS បន្ទាន់',
@@ -5836,6 +5874,8 @@ class AppLocalizations {
       'orContinueWith': '或使用以下方式继续',
       'continueWithPhone': '使用手机号继续',
       'continueWithGoogle': '使用 Google 继续',
+      'continueWithApple': '使用 Apple 继续',
+      'appleSignInFailed': 'Apple 登录失败，请重试。',
       'secureCheckoutNote': '安全结账  •  下单时验证手机号',
       'continueAsGuestSub': '无需账户即可购买或租赁商品',
       'guestShoppingNotice': '您正在以访客身份购物，订单保存在此手机上。',
@@ -7038,16 +7078,33 @@ class AppLocalizations {
       'referralTitle': '推荐',
       'copiedExcl': '已复制！',
       'shareAndEarn': '分享赚积分',
-      'giveFriendsDiscountDesc': '为好友首次乘车提供10,000瑞尔优惠。\n每次推荐您可获得500积分。',
       'yourReferralCode': '您的推荐码',
       'shareWithFriends': '与好友分享',
       'friendsReferred': '已推荐好友',
-      'pointsEarnedLabel': '已获积分',
+      'pointsEarnedLabel': '累计获得',
       'friendsWhoJoined': '已加入的好友',
       'joinedPrefix': '加入于',
       'joinRotehWithCodePrefix': '使用我的邀请码加入ROTEH：',
-      'get10000OffFirstRideSuffix': '首次乘车可享10,000瑞尔优惠！',
       'downloadRotehNow': '立即下载ROTEH。',
+      'referralDesc': '好友完成首次行程后，您的钱包将获得 {amount}。好友也会获得欢迎奖励。',
+      'referralDescNoAmount': '好友完成首次行程后，您的钱包将获得奖励。好友也会获得欢迎奖励。',
+      'bglTitle': '驾驶时的位置',
+      'bglBody': '当您在线或执行订单时，即使应用在后台或屏幕已锁定，ROTEH 也会收集您的位置，用于匹配附近订单、向乘客和寄件人显示您的位置以及计算费用。\n\n当您下线且订单完成后，追踪即停止。',
+      'bglNotNow': '暂不',
+      'bglAgree': '继续',
+      'bglSettings': '打开设置',
+      'bglNeedTitle': '需要位置信息',
+      'bglServiceOff': '此手机的定位服务已关闭。请开启以接收订单。',
+      'bglDenied': 'ROTEH 无权使用您的位置。请在设置中允许以接收订单。',
+      'bglPrecise': '请在设置中为 ROTEH 开启精确位置，否则上车点和费用会不准确。',
+      'bglChannel': '司机位置',
+      'bglOnlineTitle': '您已上线',
+      'bglOnlineText': '正在使用您的位置匹配附近订单',
+      'bglTripTitle': '订单进行中',
+      'bglTripText': '正在共享实时位置，直至订单完成',
+      'referralWelcomeSuffix': '完成首次行程后即可获得钱包奖励！',
+      'privacyPolicy': '隐私政策',
+      'termsOfService': '服务条款',
       // ── safety_screen ──
       'safetyCenterTitle': '安全中心',
       'emergencySosLabel': '紧急SOS',
@@ -8296,6 +8353,8 @@ class AppLocalizations {
   String get orContinueWith => tr('orContinueWith');
   String get continueWithPhone => tr('continueWithPhone');
   String get continueWithGoogle => tr('continueWithGoogle');
+  String get continueWithApple => tr('continueWithApple');
+  String get appleSignInFailed => tr('appleSignInFailed');
   String get secureCheckoutNote => tr('secureCheckoutNote');
   String get continueAsGuestSub => tr('continueAsGuestSub');
   String get guestShoppingNotice => tr('guestShoppingNotice');
@@ -9497,7 +9556,6 @@ class AppLocalizations {
   String get referralTitle => tr('referralTitle');
   String get copiedExcl => tr('copiedExcl');
   String get shareAndEarn => tr('shareAndEarn');
-  String get giveFriendsDiscountDesc => tr('giveFriendsDiscountDesc');
   String get yourReferralCode => tr('yourReferralCode');
   String get shareWithFriends => tr('shareWithFriends');
   String get friendsReferred => tr('friendsReferred');
@@ -9505,8 +9563,27 @@ class AppLocalizations {
   String get friendsWhoJoined => tr('friendsWhoJoined');
   String get joinedPrefix => tr('joinedPrefix');
   String get joinRotehWithCodePrefix => tr('joinRotehWithCodePrefix');
-  String get get10000OffFirstRideSuffix => tr('get10000OffFirstRideSuffix');
   String get downloadRotehNow => tr('downloadRotehNow');
+  String referralDesc(String amount) => _fill('referralDesc', {'amount': amount});
+  String get referralDescNoAmount => tr('referralDescNoAmount');
+  // ── driver background location ──
+  String get bglTitle => tr('bglTitle');
+  String get bglBody => tr('bglBody');
+  String get bglNotNow => tr('bglNotNow');
+  String get bglAgree => tr('bglAgree');
+  String get bglSettings => tr('bglSettings');
+  String get bglNeedTitle => tr('bglNeedTitle');
+  String get bglServiceOff => tr('bglServiceOff');
+  String get bglDenied => tr('bglDenied');
+  String get bglPrecise => tr('bglPrecise');
+  String get bglChannel => tr('bglChannel');
+  String get bglOnlineTitle => tr('bglOnlineTitle');
+  String get bglOnlineText => tr('bglOnlineText');
+  String get bglTripTitle => tr('bglTripTitle');
+  String get bglTripText => tr('bglTripText');
+  String get referralWelcomeSuffix => tr('referralWelcomeSuffix');
+  String get privacyPolicy => tr('privacyPolicy');
+  String get termsOfService => tr('termsOfService');
   // ── safety_screen ──
   String get safetyCenterTitle => tr('safetyCenterTitle');
   String get emergencySosLabel => tr('emergencySosLabel');

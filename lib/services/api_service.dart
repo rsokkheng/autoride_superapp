@@ -13,6 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 import '../utils/app_log.dart';
 import 'auth_service.dart';
+import 'location_service.dart';
 import 'realtime_service.dart';
 import 'notification_service.dart';
 import '../models/partner_package.dart';
@@ -475,6 +476,10 @@ class ApiService {
   // ── Logout ────────────────────────────────────────────────────────────────
 
   static Future<void> logout() async {
+    // An online driver who signs out must stop receiving job offers.
+    if (LocationService.instance.isTracking) {
+      try { await goOffline(); } catch (_) {}
+    }
     try {
       final token = await getToken();
       if (token != null) {
@@ -2111,8 +2116,10 @@ class ApiService {
     final body = <String, dynamic>{
       'latitude':  latitude,
       'longitude': longitude,
-      if (speed   != null) 'speed':   speed,
-      if (heading != null) 'heading': heading,
+      // iPhones report -1 when unknown; the server rejects the whole point
+      // then, and the metered distance loses it.
+      if (speed   != null && speed   >= 0) 'speed':   speed,
+      if (heading != null && heading >= 0) 'heading': heading,
       if (status  != null) 'status':  status,
     };
 
@@ -3724,6 +3731,7 @@ class ApiService {
   }
 
   static Future<void> clearSession() async {
+    await LocationService.instance.endSession();
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_keyToken);
     await prefs.remove(_keyRefreshToken);
@@ -4808,7 +4816,8 @@ class ApiService {
     if (raw.statusCode != 200) {
       throw ApiException(l10n.connectionErrorRetry, raw.statusCode);
     }
-    return jsonDecode(raw.body) as Map<String, dynamic>;
+    final body = jsonDecode(raw.body) as Map<String, dynamic>;
+    return (body['data'] as Map<String, dynamic>?) ?? body;
   }
 
   // ── Car Rental ───────────────────────────────────────────────────────────────
@@ -4987,10 +4996,16 @@ class ApiService {
   static Future<({UserModel user, String token})> socialLogin({
     required String provider,
     required String providerToken,
+    String? nonce,
+    String? authorizationCode,
+    String? name,
   }) async {
     final raw  = await _rawPost('/auth/social', {
       'provider': provider,
       'token':    providerToken,
+      if (nonce != null) 'nonce': nonce,
+      if (authorizationCode != null) 'authorization_code': authorizationCode,
+      if (name != null) 'name': name,
     });
     final body = jsonDecode(raw.body) as Map<String, dynamic>;
     if (raw.statusCode == 200) {

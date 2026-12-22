@@ -3,6 +3,8 @@ import '../../l10n/app_localizations.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/guest_shop_button.dart';
 import '../passenger/marketplace_screen.dart';
+import '../../services/apple_sign_in.dart';
+import '../../widgets/legal_links.dart';
 import 'login_screen.dart';
 import 'role_selection.dart' show LanguagePickerButton;
 
@@ -129,6 +131,7 @@ class WelcomeScreen extends StatelessWidget {
                   label: l.continueWithPhone,
                   onTap: () => _push(context, const LoginScreen(start: LoginStart.phone)),
                 )),
+                if (AppleSignIn.googleAllowed) ...[
                 const SizedBox(width: 12, height: 10),
                 _flexible(compact, _QuickButton(
                   icon: const Text('G',
@@ -137,8 +140,17 @@ class WelcomeScreen extends StatelessWidget {
                   label: l.continueWithGoogle,
                   onTap: () => _push(context, const LoginScreen(start: LoginStart.google)),
                 )),
+                ],
               ],
             ),
+            if (AppleSignIn.supported) ...[
+              const SizedBox(height: 10),
+              _QuickButton(
+                icon: Icon(Icons.apple, color: context.appTextPrimary, size: 24),
+                label: l.continueWithApple,
+                onTap: () => _push(context, const LoginScreen(start: LoginStart.apple)),
+              ),
+            ],
 
             const SizedBox(height: 16),
             Center(
@@ -161,6 +173,8 @@ class WelcomeScreen extends StatelessWidget {
             ),
 
             const SizedBox(height: 12),
+
+            const LegalLinks(),
 
             // ── Trust note ───────────────────────────────────────────────
             Container(

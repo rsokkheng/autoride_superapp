@@ -43,6 +43,8 @@ class _ReferralScreenState extends State<ReferralScreen> {
   }
 
   String get _code => (_data['referral_code'] ?? _data['code']) as String? ?? '';
+  // Set by the admin (referral_bonus_khr), never hardcoded here.
+  int get _bonusKhr => (_data['bonus_per_referral_khr'] as num?)?.toInt() ?? 0;
   int get _referredCount => _data['referred_count'] as int? ?? 0;
   int get _totalEarnedKhr =>
       (_data['stats'] as Map<String, dynamic>?)?['total_earned_khr'] as int? ??
@@ -68,7 +70,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
     final box = _shareKey.currentContext?.findRenderObject() as RenderBox?;
     final l = AppLocalizations.of(context);
     Share.share(
-      '${l.joinRotehWithCodePrefix} $_code ${l.get10000OffFirstRideSuffix}\n'
+      '${l.joinRotehWithCodePrefix} $_code ${l.referralWelcomeSuffix}\n'
       '${l.downloadRotehNow}',
       sharePositionOrigin:
           box != null ? box.localToGlobal(Offset.zero) & box.size : null,
@@ -128,7 +130,9 @@ class _ReferralScreenState extends State<ReferralScreen> {
               fontSize: 26, fontWeight: FontWeight.w900)),
       SizedBox(height: 10),
       Text(
-        AppLocalizations.of(context).giveFriendsDiscountDesc,
+        _bonusKhr > 0
+            ? AppLocalizations.of(context).referralDesc(AppTheme.khr(_bonusKhr))
+            : AppLocalizations.of(context).referralDescNoAmount,
         textAlign: TextAlign.center,
         style: TextStyle(color: context.appTextSecondary, fontSize: 15, height: 1.5),
       ),

@@ -6,6 +6,7 @@ import 'package:autoride_superapp/providers/theme_provider.dart';
 import 'package:autoride_superapp/services/api_service.dart';
 import 'package:autoride_superapp/l10n/app_localizations.dart';
 import 'package:autoride_superapp/screens/auth/role_selection.dart';
+import '../../widgets/legal_links.dart';
 import 'cancellation_policy_screen.dart';
 import 'accessibility_screen.dart';
 import 'safety_screen.dart';
@@ -131,6 +132,7 @@ class SettingsScreen extends StatelessWidget {
               const LanguagePickerButton(),
             ]),
           ),
+          const LegalLinks(),
         ],
         );
       }),

@@ -7,6 +7,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../theme/app_theme.dart';
+import '../../utils/driver_location_gate.dart';
 import '../../utils/app_log.dart';
 import '../../utils/sos.dart';
 import '../../services/notification_service.dart';
@@ -235,7 +236,7 @@ class _DriverActiveTripScreenState extends State<DriverActiveTripScreen>
     _restorePhaseFromRide(); // before the map/route — they depend on the phase
     _initMap();
     _fetchFullRoute();
-    _resolveDriverId().then((_) => _startTracking());
+    _resolveDriverId().then((_) { if (mounted) _startTracking(); });
     _loadWayStops();
     _startStatusWatch();
     WidgetsBinding.instance.addObserver(this);
@@ -298,7 +299,7 @@ class _DriverActiveTripScreenState extends State<DriverActiveTripScreen>
     _cancelHandled = true;
     _stopStatusWatch();
     _meterTimer?.cancel();
-    LocationService.instance.stopTracking(_driverId);
+    LocationService.instance.stopTripTracking(this);
     ride ??= await ApiService.getRide(widget.ride!.id).then<RideModel?>((r) => r, onError: (_) => null);
     if (!mounted) return;
     final l = AppLocalizations.of(context);
@@ -393,7 +394,7 @@ class _DriverActiveTripScreenState extends State<DriverActiveTripScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    LocationService.instance.stopTracking(_driverId);
+    LocationService.instance.stopTripTracking(this);
     _meterTimer?.cancel();
     _stopStatusWatch();
     if (_prevMapsLanguage != null) {
@@ -416,7 +417,7 @@ class _DriverActiveTripScreenState extends State<DriverActiveTripScreen>
     // Force map widget redraw (fixes tile blank on iOS after lock screen)
     setState(() {});
     // Restart GPS stream — LocationService cancels the old sub before starting a new one
-    _startTracking();
+    _startTracking(ask: false);
     // Re-fetch route and restore camera with last known position
     if (_driverLatLng != null) {
       _lastRouteFetch = null;
@@ -490,8 +491,12 @@ class _DriverActiveTripScreenState extends State<DriverActiveTripScreen>
 
   // ── GPS tracking ──────────────────────────────────────────────────────────────
 
-  Future<void> _startTracking() async {
-    final granted = await LocationService.instance.requestPermission();
+  // [ask]: explain and request permission (first open); a resume only checks.
+  Future<void> _startTracking({bool ask = true}) async {
+    final granted = ask
+        ? await ensureDriverLocation(context)
+        : await LocationService.instance.hasPermission();
+    if (!mounted || _phase == _TripPhase.completed || _cancelHandled) return;
     if (!granted) {
       // Previously failed completely silently — the driver had no idea
       // live tracking (route, ETA, and the metered fare calculation) was
@@ -503,6 +508,7 @@ class _DriverActiveTripScreenState extends State<DriverActiveTripScreen>
       setState(() => _locationPermissionDenied = false);
     }
     LocationService.instance.startTracking(
+      owner:       this,
       driverId:    _driverId,
       onPosition:  _onDriverPosition,
       vehicleType: widget.ride?.vehicle?.type ?? _vehicleType,
@@ -654,6 +660,8 @@ class _DriverActiveTripScreenState extends State<DriverActiveTripScreen>
     _pushLocationToBackend(position);
 
     // Throttle Routes API calls to once per 15 s
+    // (not while the map is off screen — it is refetched on resume).
+    if (!LocationService.instance.inForeground) return;
     final now = DateTime.now();
     if (_lastRouteFetch == null ||
         now.difference(_lastRouteFetch!).inSeconds >= 15) {

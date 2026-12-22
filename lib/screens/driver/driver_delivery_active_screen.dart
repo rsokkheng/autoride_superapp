@@ -10,6 +10,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../theme/app_theme.dart';
+import '../../utils/driver_location_gate.dart';
 import '../../services/api_service.dart';
 import '../../services/location_service.dart';
 import '../../services/realtime_service.dart';
@@ -179,7 +180,7 @@ class _DriverDeliveryActiveScreenState
     if (!mounted || _cancelHandled || _completed) return;
     _cancelHandled = true;
     _stopStatusWatch();
-    LocationService.instance.stopTracking(widget.driverIdStr);
+    LocationService.instance.stopTripTracking(this);
     delivery ??= await ApiService.getDelivery(widget.delivery.id)
         .then<DeliveryModel?>((d) => d, onError: (_) => null);
     if (!mounted) return;
@@ -244,7 +245,7 @@ class _DriverDeliveryActiveScreenState
     WidgetsBinding.instance.removeObserver(this);
     _stopStatusWatch();
     _markerAnimCtrl.dispose();
-    if (!widget.readOnly) LocationService.instance.stopTracking(widget.driverIdStr);
+    LocationService.instance.stopTripTracking(this);
     _mapController?.dispose();
     super.dispose();
   }
@@ -259,7 +260,7 @@ class _DriverDeliveryActiveScreenState
     // Force map widget redraw (fixes tile blank on iOS after lock screen)
     setState(() {});
     // Restart GPS stream in case the OS paused it
-    _startTracking();
+    _startTracking(ask: false);
     // Re-fetch route and restore camera with last known position
     if (_driverLatLng != null) {
       _fetchLiveRoute(_driverLatLng!);
@@ -308,8 +309,11 @@ class _DriverDeliveryActiveScreenState
 
   // ── GPS tracking ──────────────────────────────────────────────────────────
 
-  Future<void> _startTracking() async {
-    final granted = await LocationService.instance.requestPermission();
+  // [ask]: explain and request permission (first open); a resume only checks.
+  Future<void> _startTracking({bool ask = true}) async {
+    final granted = ask
+        ? await ensureDriverLocation(context)
+        : await LocationService.instance.hasPermission();
     if (!granted || !mounted) return;
 
     // Draw an initial route immediately using last known position so the
@@ -319,7 +323,9 @@ class _DriverDeliveryActiveScreenState
       _onDriverPosition(last);
     }
 
+    if (!mounted || _completed || _cancelHandled) return;
     LocationService.instance.startTracking(
+      owner:       this,
       driverId:    widget.driverIdStr,
       onPosition:  _onDriverPosition,
       vehicleType: widget.delivery.vehicleType ?? 'motorbike',
@@ -346,7 +352,8 @@ class _DriverDeliveryActiveScreenState
       ..forward(from: 0);
 
     _pushLocationToBackend(position);
-    _fetchLiveRoute(pos);
+    // No route drawing while the map is off screen — refetched on resume.
+    if (LocationService.instance.inForeground) _fetchLiveRoute(pos);
   }
 
   void _onMarkerAnimTick() {
@@ -658,7 +665,7 @@ class _DriverDeliveryActiveScreenState
   /// Pickup leg finished: the office has the package now.
   Future<void> _finishAtOffice() async {
     _stopStatusWatch();
-    LocationService.instance.stopTracking(widget.driverIdStr);
+    LocationService.instance.stopTripTracking(this);
     setState(() { _deliveryPhase = _DeliveryPhase.completed; _completed = true; });
     final l = AppLocalizations.of(context);
     await showDialog<void>(
@@ -685,7 +692,7 @@ class _DriverDeliveryActiveScreenState
 
   Future<void> _finishReturned() async {
     _stopStatusWatch();
-    LocationService.instance.stopTracking(widget.driverIdStr);
+    LocationService.instance.stopTripTracking(this);
     setState(() { _deliveryPhase = _DeliveryPhase.completed; _completed = true; });
     final l = AppLocalizations.of(context);
     await showDialog<void>(
@@ -755,7 +762,7 @@ class _DriverDeliveryActiveScreenState
   }
 
   Future<void> _showCompleteSummary([DeliveryModel? delivery]) async {
-    LocationService.instance.stopTracking(widget.driverIdStr);
+    LocationService.instance.stopTripTracking(this);
     final targetDelivery = delivery ?? widget.delivery;
     if (!mounted) return;
     await Navigator.of(context).push(

@@ -9,6 +9,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:provider/provider.dart';
 import '../../theme/app_theme.dart';
+import '../../utils/driver_location_gate.dart';
 import '../../providers/theme_provider.dart';
 import '../../widgets/common_widgets.dart';
 import '../../l10n/app_localizations.dart';
@@ -18,6 +19,7 @@ import '../../services/realtime_service.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart' show LatLng;
 import '../../services/maps_service.dart';
 import '../../services/location_service.dart' show LocationService, DriverStatus;
+import '../../models/driver_status_model.dart';
 import '../../models/user_model.dart';
 import '../../models/vehicle_model.dart';
 import '../../models/delivery_model.dart';
@@ -148,6 +150,11 @@ class _DriverHomeScreenState extends State<DriverHomeScreen> with WidgetsBinding
         _walletBalanceKhr = status.walletBalanceKhr;
         _minBalanceKhr    = status.minBalanceKhr;
       });
+      if (!_launchSynced && _isStaff == false) {
+        _launchSynced = true;
+        await _syncLaunchStatus(status);
+        if (!mounted) return;
+      }
       // Balance fell under the minimum (e.g. a withdrawal) while online —
       // the server already took the driver offline; match it here.
       if (!status.canGoOnline && _driverStatus == DriverStatus.online) _onForcedOffline();
@@ -155,6 +162,40 @@ class _DriverHomeScreenState extends State<DriverHomeScreen> with WidgetsBinding
       // Fail open — don't block the dashboard if this check fails; the
       // backend still enforces the gate on the actual go-online call.
     }
+  }
+
+  bool _launchSynced = false;
+
+  // The dashboard opens as "online"; match what the server says, and resume
+  // GPS for a driver who was online when the app was last closed.
+  Future<void> _syncLaunchStatus(DriverStatusModel status) async {
+    if (_driverStatus != DriverStatus.online || status.hasActiveWork) return;
+    if (!status.isAvailable) {
+      setState(() => _driverStatus = DriverStatus.offline);
+      return;
+    }
+    if (!status.canGoOnline) return; // handled by the balance check
+    final ready = await ensureDriverLocation(context);
+    if (!mounted || _driverStatus != DriverStatus.online) return;
+    if (ready) {
+      await _startPresence();
+      return;
+    }
+    // No location = no matching jobs, so don't stay online in name only.
+    setState(() => _driverStatus = DriverStatus.offline);
+    try { await ApiService.goOffline(); } catch (_) {}
+  }
+
+  Future<void> _startPresence() async {
+    final driverId = (await ApiService.getSavedUser())?.id.toString() ?? '';
+    if (driverId.isEmpty || !mounted || !_isOnline) return;
+    await LocationService.instance.startOnlineTracking(
+      driverId,
+      modeRide:     _modeRide,
+      modeDelivery: _modeDelivery,
+      modeRental:   _modeRental,
+      vehicleType:  _vehicleType,
+    );
   }
 
   // After a withdrawal: if the wallet is now under the minimum, tell the
@@ -253,6 +294,9 @@ class _DriverHomeScreenState extends State<DriverHomeScreen> with WidgetsBinding
         return;
       }
     }
+    if (value && !await ensureDriverLocation(context)) return;
+    if (!mounted || _togglingOnline) return;
+    _launchSynced = true;
     setState(() => _togglingOnline = true);
     try {
       final user     = await ApiService.getSavedUser();
@@ -260,16 +304,8 @@ class _DriverHomeScreenState extends State<DriverHomeScreen> with WidgetsBinding
 
       if (value) {
         await ApiService.goOnline(ride: _modeRide, delivery: _modeDelivery, rental: _modeRental);
-        if (driverId.isNotEmpty) {
-          await LocationService.instance.startOnlineTracking(
-            driverId,
-            modeRide:     _modeRide,
-            modeDelivery: _modeDelivery,
-            modeRental:   _modeRental,
-            vehicleType:  _vehicleType,
-          );
-        }
         if (mounted) setState(() => _driverStatus = DriverStatus.online);
+        await _startPresence();
       } else {
         await ApiService.goOffline();
         if (driverId.isNotEmpty) {
@@ -299,6 +335,9 @@ class _DriverHomeScreenState extends State<DriverHomeScreen> with WidgetsBinding
   // Called when driver accepts a ride — blocks new requests during the trip.
   Future<void> _setBusy() async {
     setState(() => _driverStatus = DriverStatus.busy);
+    // Keeps the driver visible if they leave the trip screen mid-job; the
+    // trip screen's own tracking takes over while it is open.
+    await _startPresence();
     final user     = await ApiService.getSavedUser();
     final driverId = user?.id.toString() ?? '';
     if (driverId.isNotEmpty) {
@@ -310,18 +349,12 @@ class _DriverHomeScreenState extends State<DriverHomeScreen> with WidgetsBinding
   Future<void> _setOnlineAfterTrip() async {
     if (!mounted) return;
     setState(() => _driverStatus = DriverStatus.online);
+    // Resume online-presence tracking
+    await _startPresence();
     final user     = await ApiService.getSavedUser();
     final driverId = user?.id.toString() ?? '';
     if (driverId.isNotEmpty) {
       await LocationService.instance.updateDriverStatus(driverId, DriverStatus.online);
-      // Resume online-presence tracking
-      await LocationService.instance.startOnlineTracking(
-        driverId,
-        modeRide:     _modeRide,
-        modeDelivery: _modeDelivery,
-        modeRental:   _modeRental,
-        vehicleType:  _vehicleType,
-      );
     }
   }
 
