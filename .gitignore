@@ -7,3 +7,6 @@ DerivedData/
 
 # Apple private keys (APNs / App Store Connect) - never commit
 *.p8
+
+# Xcode Organizer exports (IPA)
+ios/Runner 20*/
