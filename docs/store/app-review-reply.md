@@ -47,7 +47,11 @@ No AI services, no advertising SDKs and no tracking.
 The service operates only in Cambodia. Users anywhere can download the app, register and browse, but rides, deliveries and rentals can only be booked for locations inside Cambodia. The features are the same in every region. The app is available in Khmer, English and Chinese.
 
 **6. Regulated industry and authorization**
-The app is operated by Futuristic Investment Co., Ltd., a company registered in Cambodia. Attached: [business registration certificate / transport licence / authorization letter allowing this developer account to publish ROTEH APP]. Payments are processed by ABA Bank's PayWay service under our merchant agreement. The app never handles card data itself.
+ROTEH APP is operated by Futuristic Investment Co., Ltd., a company registered in Cambodia. We were not able to enroll the company in the Apple Developer Program as an organization, so the app is published through the individual account of Sovathana Suong. The company has authorized this in writing. Attached:
+- the company's business registration certificate (Ministry of Commerce);
+- a letter from Futuristic Investment Co., Ltd., signed and stamped, authorizing Sovathana Suong to publish and manage ROTEH APP on the App Store on the company's behalf.
+
+We plan to move the app to an organization account once the company's enrollment is complete. Payments are processed by ABA Bank's PayWay service under the company's merchant agreement. The app never handles card data itself.
 
 **7. In-App Purchase**
 The app has no In-App Purchase and no digital content. Every payment is for physical goods or real-world services used outside the app: rides, package delivery, vehicle rental and marketplace products. Payment is by cash, ABA PayWay or ROTEH Pay. ROTEH Pay is a prepaid balance that can be spent only on these real-world services and goods (Guideline 3.1.3(e) / 3.1.5(a)).
