@@ -8,6 +8,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import '../../theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/guest_shop_button.dart';
+import '../../widgets/legal_links.dart';
 import '../../services/api_service.dart';
 import '../../services/apple_sign_in.dart';
 import '../../utils/app_log.dart';
@@ -457,6 +458,11 @@ class _LoginScreenState extends State<LoginScreen> {
                     style: TextStyle(color: context.appTextSecondary, fontSize: 12)),
               ),
             ]),
+            const SizedBox(height: 12),
+            Text(l.agreeTermsNotice,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: context.appTextSecondary, fontSize: 11)),
+            const LegalLinks(),
           ]),
         ),
       ),

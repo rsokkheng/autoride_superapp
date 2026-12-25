@@ -6,6 +6,9 @@ import 'package:image_picker/image_picker.dart';
 import '../../models/firestore_message.dart';
 import '../../services/firestore_chat_service.dart';
 import '../../theme/app_theme.dart';
+import '../../services/api_service.dart';
+import '../../utils/content_filter.dart';
+import '../../widgets/report_block.dart';
 
 class RideChatScreen extends StatefulWidget {
   final String rideId;
@@ -57,11 +60,34 @@ class _RideChatScreenState extends State<RideChatScreen> {
   String? _chatError;
   bool    _sending     = false;
   bool    _sendingImage = false;
+  /// This user blocked the other person: their messages are hidden and
+  /// nothing can be sent.
+  bool    _blocked     = false;
+
+  int get _otherId => widget.isDriver ? widget.passengerId : widget.driverId;
 
   @override
   void initState() {
     super.initState();
     _initChat();
+    _loadBlocked();
+  }
+
+  Future<void> _loadBlocked() async {
+    try {
+      final blocks = await ApiService.getBlockedUsers();
+      if (!mounted) return;
+      setState(() => _blocked = blocks.any((b) => b.userId == _otherId));
+    } catch (e) {
+      AppLog.e('RideChat', 'could not load blocked people', e);
+    }
+  }
+
+  Future<void> _reportMessage(FirestoreMessage msg) async {
+    final blocked = await showReportUserSheet(context,
+        userId: _otherId, reportContext: 'ride_chat', contextId: widget.rideId,
+        messageText: msg.isImage ? '[photo] ${msg.attachmentUrl ?? ''}' : msg.message);
+    if (blocked == true && mounted) setState(() => _blocked = true);
   }
 
   @override
@@ -105,8 +131,8 @@ class _RideChatScreenState extends State<RideChatScreen> {
   }
 
   Future<void> _send() async {
-    final text = _msgCtrl.text.trim();
-    if (text.isEmpty || _sending || _chatId == null) return;
+    final text = ContentFilter.clean(_msgCtrl.text.trim());
+    if (text.isEmpty || _sending || _chatId == null || _blocked) return;
     setState(() => _sending = true);
     _msgCtrl.clear();
     try {
@@ -122,7 +148,7 @@ class _RideChatScreenState extends State<RideChatScreen> {
   }
 
   Future<void> _pickAndSendImage(ImageSource source) async {
-    if (_chatId == null || _sendingImage) return;
+    if (_chatId == null || _sendingImage || _blocked) return;
     final picked = await ImagePicker().pickImage(
         source: source, maxWidth: 1600, maxHeight: 1600, imageQuality: 80);
     if (picked == null || !mounted) return;
@@ -205,6 +231,16 @@ class _RideChatScreenState extends State<RideChatScreen> {
                     color: context.appTextSecondary, fontSize: 11)),
           ]),
         ]),
+        actions: [
+          if (_otherId > 0)
+            ReportBlockMenu(
+              userId: _otherId,
+              reportContext: 'ride_chat',
+              contextId: widget.rideId,
+              blocked: _blocked,
+              onBlockedChanged: (v) => setState(() => _blocked = v),
+            ),
+        ],
       ),
       body: _loadingChat
           ? Center(
@@ -261,7 +297,10 @@ class _RideChatScreenState extends State<RideChatScreen> {
                             ),
                           );
                         }
-                        final msgs = snapshot.data ?? [];
+                        // A blocked person's messages are hidden at once.
+                        final msgs = (snapshot.data ?? [])
+                            .where((m) => !_blocked || m.senderId == widget.myId)
+                            .toList();
                         if (msgs.isNotEmpty) _scrollToBottom();
                         if (msgs.isEmpty) {
                           return Center(
@@ -287,11 +326,26 @@ class _RideChatScreenState extends State<RideChatScreen> {
                           itemBuilder: (_, i) => _Bubble(
                             msg: msgs[i],
                             isMe: msgs[i].senderId == widget.myId,
+                            onReport: msgs[i].senderId == widget.myId
+                                ? null
+                                : () => _reportMessage(msgs[i]),
                           ),
                         );
                       },
                     ),
                   ),
+                  if (_blocked)
+                    BlockedChatBar(
+                      onUnblock: () async {
+                        try {
+                          await ApiService.unblockUser(_otherId);
+                          if (mounted) setState(() => _blocked = false);
+                        } catch (e) {
+                          AppLog.e('RideChat', 'unblock failed', e);
+                        }
+                      },
+                    )
+                  else
                   Container(
                     padding:
                         EdgeInsets.fromLTRB(12, 8, 12, 12),
@@ -374,13 +428,17 @@ class _RideChatScreenState extends State<RideChatScreen> {
 class _Bubble extends StatelessWidget {
   final FirestoreMessage msg;
   final bool isMe;
-  const _Bubble({required this.msg, required this.isMe});
+  /// Long-press → report this message (other person's messages only).
+  final VoidCallback? onReport;
+  const _Bubble({required this.msg, required this.isMe, this.onReport});
 
   @override
   Widget build(BuildContext context) {
     return Align(
       alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
-      child: Container(
+      child: GestureDetector(
+        onLongPress: onReport == null ? null : () => _showActions(context),
+        child: Container(
         margin: EdgeInsets.only(bottom: 10),
         constraints: BoxConstraints(
             maxWidth: MediaQuery.of(context).size.width * 0.72),
@@ -438,7 +496,7 @@ class _Bubble extends StatelessWidget {
                 ),
               )
             else
-              Text(msg.message,
+              Text(ContentFilter.clean(msg.message),
                   style: TextStyle(
                       color: isMe
                           ? AppTheme.primary
@@ -452,6 +510,25 @@ class _Bubble extends StatelessWidget {
                         : context.appTextSecondary,
                     fontSize: 11)),
           ],
+        ),
+      ),
+      ),
+    );
+  }
+
+  void _showActions(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: context.appSurface,
+      builder: (sheet) => SafeArea(
+        child: ListTile(
+          leading: const Icon(Icons.flag_outlined, color: AppTheme.danger),
+          title: Text(AppLocalizations.of(context).reportMessageAction,
+              style: const TextStyle(color: AppTheme.danger)),
+          onTap: () {
+            Navigator.pop(sheet);
+            onReport?.call();
+          },
         ),
       ),
     );

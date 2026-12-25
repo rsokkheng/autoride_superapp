@@ -1,4 +1,5 @@
 import 'dart:io';
+import '../utils/content_filter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import '../models/firestore_message.dart';
@@ -84,7 +85,7 @@ class FirestoreChatService {
       'sender_id':        senderId,
       'sender_name':      senderName,
       'sender_avatar':    senderAvatar,
-      'message':          message,
+      'message':          ContentFilter.clean(message),
       'type':             'text',
       'attachment_url':   null,
       'attachment_name':  null,

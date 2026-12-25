@@ -3503,6 +3503,59 @@ class ApiService {
     throw ApiException(msg, raw.statusCode);
   }
 
+  // ── Report / block users (App Store Guideline 1.2) ───────────────────────
+
+  /// POST /v1/reports — reports [userId] (someone this user had a trip or
+  /// chat with). [context]: ride_chat | chat | ride | delivery | rating.
+  /// For ride / rating / delivery, [userId] may be left out: the server
+  /// reports the other person of the ride or delivery in [contextId].
+  /// With [block] the two are also never matched or chat again.
+  /// Returns the server's thank-you message.
+  static Future<String> reportUser({
+    int? userId,
+    required String context,
+    required String reason,
+    String? contextId,
+    String? details,
+    String? messageText,
+    bool block = false,
+  }) async {
+    final raw = await _rawPost('/reports', {
+      if (userId != null) 'user_id': userId,
+      'context': context,
+      'reason': reason,
+      if (contextId != null) 'context_id': contextId,
+      if (details != null && details.trim().isNotEmpty) 'details': details.trim(),
+      if (messageText != null && messageText.isNotEmpty) 'message_text': messageText,
+      'block': block,
+    }, token: await _tokenOrThrow());
+    _decodeData(raw, 'Could not send the report');
+    try {
+      return (jsonDecode(raw.body) as Map<String, dynamic>)['message'] as String? ?? '';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  /// POST /v1/blocks
+  static Future<void> blockUser(int userId) async {
+    final raw = await _rawPost('/blocks', {'user_id': userId}, token: await _tokenOrThrow());
+    _decodeData(raw, 'Could not block this person');
+  }
+
+  /// DELETE /v1/blocks/{userId}
+  static Future<void> unblockUser(int userId) async {
+    final raw = await _rawDelete('/blocks/$userId', token: await _tokenOrThrow());
+    _decodeData(raw, 'Could not unblock this person');
+  }
+
+  /// GET /v1/blocks — people this user blocked.
+  static Future<List<BlockedUser>> getBlockedUsers() async {
+    final raw = await _rawGet('/blocks', token: await _tokenOrThrow());
+    final list = _decodeData(raw, 'Could not load blocked people')['blocks'] as List? ?? const [];
+    return list.whereType<Map<String, dynamic>>().map(BlockedUser.fromJson).toList();
+  }
+
   // ── Partner packages (approved Partners, Passenger app) ──────────────────
 
   static Map<String, dynamic> _decodeData(_RawResponse raw, String fallback) {
@@ -7446,4 +7499,23 @@ class SubscriptionBill {
       badgeColor:    plan['badge_color'] as String? ?? '#64748b',
     );
   }
+}
+
+/// Someone this user blocked (GET /v1/blocks).
+class BlockedUser {
+  final int userId;
+  final String name;
+  final String? role;
+  final String? avatarUrl;
+  final DateTime? blockedAt;
+
+  const BlockedUser({required this.userId, required this.name, this.role, this.avatarUrl, this.blockedAt});
+
+  factory BlockedUser.fromJson(Map<String, dynamic> j) => BlockedUser(
+        userId: j['user_id'] is int ? j['user_id'] as int : int.tryParse('${j['user_id']}') ?? 0,
+        name: j['name'] as String? ?? '',
+        role: j['role'] as String?,
+        avatarUrl: j['avatar_url'] as String?,
+        blockedAt: DateTime.tryParse(j['blocked_at'] as String? ?? '')?.toLocal(),
+      );
 }

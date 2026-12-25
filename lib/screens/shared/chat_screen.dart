@@ -7,6 +7,8 @@ import 'package:autoride_superapp/services/realtime_service.dart';
 import 'package:autoride_superapp/models/conversation_model.dart';
 import 'package:autoride_superapp/models/chat_message_model.dart';
 import '../passenger/support_screen.dart';
+import '../../utils/content_filter.dart';
+import '../../widgets/report_block.dart';
 
 class ChatScreen extends StatefulWidget {
   final bool isDriver;
@@ -255,9 +257,24 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
     super.dispose();
   }
 
+  /// This user blocked the other person: their messages are hidden.
+  bool _blocked = false;
+
+  int get _otherId => widget.isDriver ? widget.conversation.passengerId : widget.conversation.driverId;
+
+  Future<void> _reportMessage(ChatMessageModel msg) async {
+    final blocked = await showReportUserSheet(context,
+        userId: _otherId, reportContext: 'chat',
+        contextId: '${widget.conversation.id}', messageText: msg.message);
+    if (blocked == true && mounted) setState(() => _blocked = true);
+  }
+
   Future<void> _init() async {
     final saved = await ApiService.getSavedUser();
     _myId = saved?.id;
+    ApiService.getBlockedUsers().then((blocks) {
+      if (mounted) setState(() => _blocked = blocks.any((b) => b.userId == _otherId));
+    }).catchError((_) {});
     await _loadMessages();
     if (!mounted) return;
     _poller.start();
@@ -292,8 +309,8 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
   }
 
   Future<void> _send() async {
-    final text = _msgCtrl.text.trim();
-    if (text.isEmpty || _sending) return;
+    final text = ContentFilter.clean(_msgCtrl.text.trim());
+    if (text.isEmpty || _sending || _blocked) return;
     setState(() { _sending = true; });
     _msgCtrl.clear();
 
@@ -343,6 +360,14 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
         actions: [
           IconButton(icon: Icon(Icons.refresh, color: context.appTextSecondary),
               onPressed: () => _loadMessages()),
+          if (_otherId > 0)
+            ReportBlockMenu(
+              userId: _otherId,
+              reportContext: 'chat',
+              contextId: '${widget.conversation.id}',
+              blocked: _blocked,
+              onBlockedChanged: (v) => setState(() => _blocked = v),
+            ),
         ],
       ),
       body: Column(
@@ -360,10 +385,21 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                         itemBuilder: (context, i) {
                           final msg = _messages[i];
                           final isMe = msg.senderId == _myId;
-                          return _MessageBubble(msg: msg, isMe: isMe);
+                          // A blocked person's messages are hidden at once.
+                          if (_blocked && !isMe) return const SizedBox.shrink();
+                          return _MessageBubble(msg: msg, isMe: isMe,
+                              onReport: isMe ? null : () => _reportMessage(msg));
                         },
                       ),
           ),
+          if (_blocked)
+            BlockedChatBar(onUnblock: () async {
+              try {
+                await ApiService.unblockUser(_otherId);
+                if (mounted) setState(() => _blocked = false);
+              } catch (_) {}
+            })
+          else
           Container(
             padding: EdgeInsets.fromLTRB(12, 8, 12, 12),
             color: context.appSurface,
@@ -414,14 +450,36 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
 class _MessageBubble extends StatelessWidget {
   final ChatMessageModel msg;
   final bool isMe;
+  /// Long-press → report this message (other person's messages only).
+  final VoidCallback? onReport;
 
-  const _MessageBubble({required this.msg, required this.isMe});
+  const _MessageBubble({required this.msg, required this.isMe, this.onReport});
+
+  void _showActions(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: context.appSurface,
+      builder: (sheet) => SafeArea(
+        child: ListTile(
+          leading: const Icon(Icons.flag_outlined, color: AppTheme.danger),
+          title: Text(AppLocalizations.of(context).reportMessageAction,
+              style: const TextStyle(color: AppTheme.danger)),
+          onTap: () {
+            Navigator.pop(sheet);
+            onReport?.call();
+          },
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return Align(
       alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
-      child: Container(
+      child: GestureDetector(
+        onLongPress: onReport == null ? null : () => _showActions(context),
+        child: Container(
         margin: EdgeInsets.only(bottom: 10),
         constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.72),
         padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -443,7 +501,7 @@ class _MessageBubble extends StatelessWidget {
                 child: Text(msg.sender!.name,
                     style: TextStyle(color: AppTheme.accent, fontSize: 11, fontWeight: FontWeight.w700)),
               ),
-            Text(msg.message,
+            Text(ContentFilter.clean(msg.message),
                 style: TextStyle(color: isMe ? AppTheme.primary : context.appTextPrimary, fontSize: 14)),
             SizedBox(height: 4),
             Row(mainAxisSize: MainAxisSize.min, children: [
@@ -462,6 +520,7 @@ class _MessageBubble extends StatelessWidget {
             ]),
           ],
         ),
+      ),
       ),
     );
   }

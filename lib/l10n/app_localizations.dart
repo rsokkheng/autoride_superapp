@@ -29,6 +29,34 @@ class AppLocalizations {
 
   static const Map<String, Map<String, String>> _t = {
     'en': {
+      'reportAction': 'Report',
+      'reportPersonTitle': 'Report this person',
+      'reportMessageAction': 'Report message',
+      'reportWhatHappened': 'What happened?',
+      'reportReasonHarassment': 'Harassment or threats',
+      'reportReasonInappropriate': 'Offensive or sexual content',
+      'reportReasonSpam': 'Spam or scam',
+      'reportReasonSafety': 'Unsafe driving or a safety issue',
+      'reportReasonFraud': 'Overcharging or fraud',
+      'reportReasonOther': 'Something else',
+      'reportDetailsHint': 'Tell us more (optional)',
+      'reportAlsoBlock': 'Also block this person',
+      'reportAlsoBlockSub': 'You won\'t be matched or chat with them again.',
+      'reportSend': 'Send report',
+      'reportSent': 'Thank you. Our team will review your report within 24 hours.',
+      'reportTripProblem': 'Report a problem with this person',
+      'blockAction': 'Block',
+      'blockConfirmTitle': 'Block this person?',
+      'blockConfirmBody': 'You won\'t be matched with them for rides or deliveries, and you can\'t chat with each other. You can unblock them in Settings → Blocked people.',
+      'blockedDone': 'Blocked. You won\'t be matched or chat with this person again.',
+      'blockedChatNotice': 'You blocked this person. Their messages are hidden.',
+      'unblockAction': 'Unblock',
+      'unblockedDone': 'Unblocked.',
+      'blockedPeople': 'Blocked people',
+      'noBlockedPeople': 'You haven\'t blocked anyone.',
+      'agreeTermsNotice': 'By continuing you agree to the Terms of Service. ROTEH has zero tolerance for abusive behaviour or objectionable content.',
+      'agreeTermsCheckbox': 'I agree to the Terms of Service, including zero tolerance for abusive behaviour or objectionable content.',
+      'agreeTermsRequired': 'Please agree to the Terms of Service to continue.',
      'appName': 'ROTEH',
       'tagline': 'ROTEH APP',
       'copyright': 'ROTEH APP © 2026 — All rights reserved',
@@ -2473,6 +2501,34 @@ class AppLocalizations {
       'buyingTab': 'Buying',
     },
     'km': {
+      'reportAction': 'រាយការណ៍',
+      'reportPersonTitle': 'រាយការណ៍អំពីបុគ្គលនេះ',
+      'reportMessageAction': 'រាយការណ៍សារនេះ',
+      'reportWhatHappened': 'មានបញ្ហាអ្វី?',
+      'reportReasonHarassment': 'ការយាយី ឬការគំរាមកំហែង',
+      'reportReasonInappropriate': 'ខ្លឹមសារប្រមាថ ឬអសីលធម៌',
+      'reportReasonSpam': 'សារឥតបានការ ឬការបោកប្រាស់',
+      'reportReasonSafety': 'បើកបរគ្មានសុវត្ថិភាព ឬបញ្ហាសុវត្ថិភាព',
+      'reportReasonFraud': 'យកថ្លៃលើស ឬការក្លែងបន្លំ',
+      'reportReasonOther': 'ផ្សេងទៀត',
+      'reportDetailsHint': 'ប្រាប់យើងបន្ថែម (មិនចាំបាច់)',
+      'reportAlsoBlock': 'ទប់ស្កាត់បុគ្គលនេះផងដែរ',
+      'reportAlsoBlockSub': 'អ្នកនឹងមិនត្រូវបានផ្គូផ្គង ឬជជែកជាមួយគាត់ទៀតទេ។',
+      'reportSend': 'ផ្ញើរបាយការណ៍',
+      'reportSent': 'សូមអរគុណ។ ក្រុមការងាររបស់យើងនឹងពិនិត្យរបាយការណ៍របស់អ្នកក្នុងរយៈពេល ២៤ ម៉ោង។',
+      'reportTripProblem': 'រាយការណ៍បញ្ហាអំពីបុគ្គលនេះ',
+      'blockAction': 'ទប់ស្កាត់',
+      'blockConfirmTitle': 'ទប់ស្កាត់បុគ្គលនេះ?',
+      'blockConfirmBody': 'អ្នកនឹងមិនត្រូវបានផ្គូផ្គងជាមួយគាត់សម្រាប់ការធ្វើដំណើរ ឬដឹកជញ្ជូនទៀតទេ ហើយមិនអាចជជែកគ្នាបានទេ។ អ្នកអាចឈប់ទប់ស្កាត់នៅក្នុង ការកំណត់ → បុគ្គលដែលបានទប់ស្កាត់។',
+      'blockedDone': 'បានទប់ស្កាត់។ អ្នកនឹងមិនត្រូវបានផ្គូផ្គង ឬជជែកជាមួយបុគ្គលនេះទៀតទេ។',
+      'blockedChatNotice': 'អ្នកបានទប់ស្កាត់បុគ្គលនេះ។ សាររបស់គាត់ត្រូវបានលាក់។',
+      'unblockAction': 'ឈប់ទប់ស្កាត់',
+      'unblockedDone': 'បានឈប់ទប់ស្កាត់។',
+      'blockedPeople': 'បុគ្គលដែលបានទប់ស្កាត់',
+      'noBlockedPeople': 'អ្នកមិនទាន់បានទប់ស្កាត់នរណាម្នាក់ទេ។',
+      'agreeTermsNotice': 'ពេលបន្ត អ្នកយល់ព្រមនឹងលក្ខខណ្ឌប្រើប្រាស់។ ROTEH មិនអត់ឱនចំពោះអាកប្បកិរិយាបំពាន ឬខ្លឹមសារមិនសមរម្យឡើយ។',
+      'agreeTermsCheckbox': 'ខ្ញុំយល់ព្រមនឹងលក្ខខណ្ឌប្រើប្រាស់ រួមទាំងការមិនអត់ឱនចំពោះអាកប្បកិរិយាបំពាន ឬខ្លឹមសារមិនសមរម្យ។',
+      'agreeTermsRequired': 'សូមយល់ព្រមនឹងលក្ខខណ្ឌប្រើប្រាស់ ដើម្បីបន្ត។',
        'appName': 'រទេះ',
       'tagline': 'រទេះអេប',
       'copyright': 'រទេះអេប © ២០២៦ — រក្សាសិទ្ធិគ្រប់យ៉ាង',
@@ -4918,6 +4974,34 @@ class AppLocalizations {
       'buyingTab': 'ការទិញ',
     },
     'zh': {
+      'reportAction': '举报',
+      'reportPersonTitle': '举报此人',
+      'reportMessageAction': '举报此消息',
+      'reportWhatHappened': '发生了什么？',
+      'reportReasonHarassment': '骚扰或威胁',
+      'reportReasonInappropriate': '冒犯或色情内容',
+      'reportReasonSpam': '垃圾信息或诈骗',
+      'reportReasonSafety': '不安全驾驶或安全问题',
+      'reportReasonFraud': '多收费或欺诈',
+      'reportReasonOther': '其他',
+      'reportDetailsHint': '补充说明（可选）',
+      'reportAlsoBlock': '同时屏蔽此人',
+      'reportAlsoBlockSub': '你们将不会再被匹配或聊天。',
+      'reportSend': '提交举报',
+      'reportSent': '谢谢。我们的团队将在24小时内处理您的举报。',
+      'reportTripProblem': '举报此人的问题',
+      'blockAction': '屏蔽',
+      'blockConfirmTitle': '屏蔽此人？',
+      'blockConfirmBody': '你们将不会在行程或配送中被匹配，也无法互相聊天。可在 设置 → 已屏蔽的人 中取消屏蔽。',
+      'blockedDone': '已屏蔽。你们将不会再被匹配或聊天。',
+      'blockedChatNotice': '你已屏蔽此人，其消息已隐藏。',
+      'unblockAction': '取消屏蔽',
+      'unblockedDone': '已取消屏蔽。',
+      'blockedPeople': '已屏蔽的人',
+      'noBlockedPeople': '你还没有屏蔽任何人。',
+      'agreeTermsNotice': '继续即表示你同意服务条款。ROTEH 对辱骂行为或不良内容零容忍。',
+      'agreeTermsCheckbox': '我同意服务条款，包括对辱骂行为或不良内容零容忍。',
+      'agreeTermsRequired': '请同意服务条款以继续。',
       'appName': 'ROTEH',
       'tagline': '超级应用',
       'copyright': 'រទេះអេប © 2026 — 版权所有',
@@ -7371,6 +7455,34 @@ class AppLocalizations {
   }
 
   String get appName => tr('appName');
+  String get reportAction => tr('reportAction');
+  String get reportPersonTitle => tr('reportPersonTitle');
+  String get reportMessageAction => tr('reportMessageAction');
+  String get reportWhatHappened => tr('reportWhatHappened');
+  String get reportReasonHarassment => tr('reportReasonHarassment');
+  String get reportReasonInappropriate => tr('reportReasonInappropriate');
+  String get reportReasonSpam => tr('reportReasonSpam');
+  String get reportReasonSafety => tr('reportReasonSafety');
+  String get reportReasonFraud => tr('reportReasonFraud');
+  String get reportReasonOther => tr('reportReasonOther');
+  String get reportDetailsHint => tr('reportDetailsHint');
+  String get reportAlsoBlock => tr('reportAlsoBlock');
+  String get reportAlsoBlockSub => tr('reportAlsoBlockSub');
+  String get reportSend => tr('reportSend');
+  String get reportSent => tr('reportSent');
+  String get reportTripProblem => tr('reportTripProblem');
+  String get blockAction => tr('blockAction');
+  String get blockConfirmTitle => tr('blockConfirmTitle');
+  String get blockConfirmBody => tr('blockConfirmBody');
+  String get blockedDone => tr('blockedDone');
+  String get blockedChatNotice => tr('blockedChatNotice');
+  String get unblockAction => tr('unblockAction');
+  String get unblockedDone => tr('unblockedDone');
+  String get blockedPeople => tr('blockedPeople');
+  String get noBlockedPeople => tr('noBlockedPeople');
+  String get agreeTermsNotice => tr('agreeTermsNotice');
+  String get agreeTermsCheckbox => tr('agreeTermsCheckbox');
+  String get agreeTermsRequired => tr('agreeTermsRequired');
   String get tagline => tr('tagline');
   String get copyright => tr('copyright');
   String get whoAreYou => tr('whoAreYou');

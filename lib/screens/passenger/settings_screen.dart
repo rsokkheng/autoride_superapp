@@ -12,6 +12,7 @@ import 'accessibility_screen.dart';
 import 'safety_screen.dart';
 import 'notifications_screen.dart';
 import '../../utils/feature_flags.dart';
+import '../../widgets/report_block.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -43,6 +44,12 @@ class SettingsScreen extends StatelessWidget {
             label: l.notifications,
             onTap: () => Navigator.push(context,
                 MaterialPageRoute(builder: (_) => const NotificationsScreen())),
+          ),
+          _SettingsTile(
+            icon: Icons.block_rounded,
+            label: l.blockedPeople,
+            onTap: () => Navigator.push(context,
+                MaterialPageRoute(builder: (_) => const BlockedPeopleScreen())),
           ),
           _SettingsTile(
             icon: Icons.cancel_outlined,

@@ -3,6 +3,7 @@ import 'package:autoride_superapp/theme/app_theme.dart';
 import 'package:autoride_superapp/services/api_service.dart';
 import '../../l10n/app_localizations.dart';
 import 'trip_receipt_screen.dart';
+import '../../widgets/report_block.dart';
 
 class RateDriverScreen extends StatefulWidget {
   final int?    rideId;
@@ -284,7 +285,18 @@ class _RateDriverScreenState extends State<RateDriverScreen> {
                       ),
                     ),
                   ),
-                  SizedBox(height: 24),
+                  if (widget.rideId != null)
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        onPressed: () => showReportUserSheet(context,
+                            reportContext: 'rating', contextId: '${widget.rideId}'),
+                        icon: const Icon(Icons.flag_outlined, size: 18, color: AppTheme.danger),
+                        label: Text(AppLocalizations.of(context).reportTripProblem,
+                            style: const TextStyle(color: AppTheme.danger, fontSize: 13)),
+                      ),
+                    ),
+                  SizedBox(height: 16),
 
                   // Tip section
                   Align(

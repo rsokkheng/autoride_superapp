@@ -4,6 +4,7 @@ import '../../l10n/app_localizations.dart';
 import '../../services/api_service.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/phone_utils.dart';
+import '../../widgets/legal_links.dart';
 import '../driver/driver_document_upload_screen.dart';
 
 const _green = Color(0xFF00C48C);
@@ -30,6 +31,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool    _obscureP   = true;
   bool    _obscureC   = true;
   bool    _loading    = false;
+  /// Terms of Service accepted (they state zero tolerance for abuse).
+  bool    _agreed     = false;
   String? _error;
 
   // (backend value, icon) — labels come from AppLocalizations.
@@ -53,6 +56,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
+    if (!_agreed) {
+      setState(() => _error = AppLocalizations.of(context).agreeTermsRequired);
+      return;
+    }
     if (_phoneCtrl.text.trim().isNotEmpty) {
       final phoneError = validateLocalPhone(normalizeLocalPhone(_phoneCtrl.text));
       if (phoneError != null) {
@@ -258,7 +265,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 label: l.regReferralOptional, hint: 'ROTEH2026',
                 icon:  Icons.card_giftcard_outlined,
               ),
-              SizedBox(height: 20),
+              SizedBox(height: 12),
+              CheckboxListTile(
+                value: _agreed,
+                onChanged: (v) => setState(() => _agreed = v ?? false),
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                activeColor: _green,
+                title: Text(l.agreeTermsCheckbox,
+                    style: TextStyle(color: context.appTextPrimary, fontSize: 13)),
+              ),
+              const LegalLinks(),
+              SizedBox(height: 12),
 
               if (_error != null) ...[
                 Container(
